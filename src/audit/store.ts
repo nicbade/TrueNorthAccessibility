@@ -8,6 +8,7 @@ import {
   supabase,
   uploadObject,
 } from './supabase'
+import { sortCommonIssues, type CommonIssue } from '../data/commonIssues'
 import type {
   AuditData,
   AuditPage,
@@ -25,6 +26,9 @@ export type HubState = AuditData & {
   error: string
   isOwner: boolean
   userId: string | null
+  /** False when the common_issues table is not available yet and the built-in file is in use. */
+  commonIssuesPersisted: boolean
+  commonIssues: CommonIssue[]
 }
 
 const EMPTY: HubState = {
@@ -32,12 +36,14 @@ const EMPTY: HubState = {
   error: '',
   isOwner: false,
   userId: null,
+  commonIssuesPersisted: false,
   projects: [],
   pages: [],
   components: [],
   issues: [],
   viewers: [],
   comments: [],
+  commonIssues: [],
 }
 
 let state: HubState = EMPTY
@@ -184,6 +190,50 @@ const toViewer = (r: Row): ProjectViewer => ({
   createdAt: r.created_at,
 })
 
+const toCommonIssue = (r: Row): CommonIssue => ({
+  id: r.id,
+  platform: r.platform,
+  number: r.number,
+  description: r.description,
+  expectedBehavior: r.expected_behavior ?? '',
+  fix: r.fix ?? '',
+  priority: r.priority ?? '',
+  wcag: r.wcag ?? [],
+  category: r.category ?? '',
+  comments: r.comments ?? '',
+  examples: Array.isArray(r.examples) ? r.examples : [],
+})
+
+const fromCommonIssue = (issue: CommonIssue) => ({
+  id: issue.id,
+  platform: issue.platform,
+  number: issue.number,
+  description: issue.description,
+  expected_behavior: issue.expectedBehavior,
+  fix: issue.fix,
+  priority: issue.priority,
+  wcag: issue.wcag,
+  category: issue.category,
+  comments: issue.comments,
+  examples: issue.examples,
+})
+
+function isMissingCommonIssuesTable(error: { code?: string; message?: string }) {
+  const code = error.code ?? ''
+  const message = error.message ?? ''
+  return (
+    code === 'PGRST205' ||
+    code === '42P01' ||
+    /could not find the table/i.test(message) ||
+    (/common_issues/i.test(message) && /does not exist/i.test(message))
+  )
+}
+
+async function bundledCommonIssues(): Promise<CommonIssue[]> {
+  const mod = await import('../data/commonIssues.json')
+  return sortCommonIssues(mod.default as CommonIssue[])
+}
+
 // ─── Loading ───────────────────────────────────────────────────────────────
 
 export async function loadHubData(userId: string) {
@@ -191,7 +241,7 @@ export async function loadHubData(userId: string) {
   if (state.userId !== userId || state.status !== 'ready') commit({ ...EMPTY, status: 'loading', userId })
   try {
     const client = db()
-    const [owners, projects, pages, components, componentImages, issues, images, viewers, comments] =
+    const [owners, projects, pages, components, componentImages, issues, images, viewers, comments, commonIssues] =
       await Promise.all([
         client.from('app_owners').select('user_id').eq('user_id', userId),
         client.from('projects').select('*').order('updated_at', { ascending: false }),
@@ -202,6 +252,7 @@ export async function loadHubData(userId: string) {
         client.from('issue_images').select('*').order('position'),
         client.from('project_viewers').select('*').order('created_at'),
         client.from('comments').select('*').order('created_at'),
+        client.from('common_issues').select('*'),
       ])
     const imageRows = check(images, 'load issue images') ?? []
     const byIssue = new Map<string, IssueImage[]>()
@@ -210,9 +261,23 @@ export async function loadHubData(userId: string) {
     ;(check(componentImages, 'load component screenshots') ?? []).forEach((r: Row) =>
       byComponent.set(r.component_id, [...(byComponent.get(r.component_id) ?? []), toImage(r)]),
     )
+    const isOwner = (check(owners, 'check your access') ?? []).length > 0
+    let library: CommonIssue[] = []
+    let commonIssuesPersisted = true
+    if (commonIssues.error) {
+      if (!isMissingCommonIssuesTable(commonIssues.error)) {
+        throw new SaveError(`Could not load common issues: ${commonIssues.error.message}`)
+      }
+      commonIssuesPersisted = false
+      library = isOwner ? await bundledCommonIssues() : []
+    } else {
+      library = sortCommonIssues((commonIssues.data ?? []).map(toCommonIssue))
+    }
     commit({
       status: 'ready',
-      isOwner: (check(owners, 'check your access') ?? []).length > 0,
+      isOwner,
+      commonIssuesPersisted,
+      commonIssues: library,
       projects: (check(projects, 'load projects') ?? []).map(toProject),
       pages: (check(pages, 'load pages') ?? []).map(toPage),
       components: (check(components, 'load components') ?? []).map((r: Row) =>
@@ -759,4 +824,34 @@ export async function addComment(page: AuditPage, issueId: string | null, body: 
 export async function deleteComment(id: string) {
   check(await db().from('comments').delete().eq('id', id).select('id').single(), 'delete the comment')
   commit({ comments: state.comments.filter((c) => c.id !== id) })
+}
+
+// ─── Common issues ─────────────────────────────────────────────────────────
+
+export async function createCommonIssue(issue: CommonIssue): Promise<CommonIssue> {
+  const row = check(
+    await db().from('common_issues').insert(fromCommonIssue(issue)).select().single(),
+    'add the common issue',
+  )
+  const saved = toCommonIssue(row)
+  commit({ commonIssues: sortCommonIssues([...state.commonIssues, saved]), commonIssuesPersisted: true })
+  return saved
+}
+
+export async function updateCommonIssue(issue: CommonIssue): Promise<CommonIssue> {
+  const { id, ...fields } = fromCommonIssue(issue)
+  const row = check(
+    await db().from('common_issues').update(fields).eq('id', id).select().single(),
+    'save the common issue',
+  )
+  const saved = toCommonIssue(row)
+  commit({
+    commonIssues: sortCommonIssues(state.commonIssues.map((item) => (item.id === saved.id ? saved : item))),
+  })
+  return saved
+}
+
+export async function deleteCommonIssue(id: string) {
+  check(await db().from('common_issues').delete().eq('id', id).select('id').single(), 'remove the common issue')
+  commit({ commonIssues: state.commonIssues.filter((issue) => issue.id !== id) })
 }

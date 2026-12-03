@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import Logo from '../components/Logo'
 import ThemeToggle, { type Theme } from '../components/ThemeToggle'
+import CommonIssuesView from './CommonIssuesView'
 import ComponentView from './ComponentView'
 import IssueListView, { filterTitle, isFilterValue } from './IssueListView'
 import IssueView from './IssueView'
@@ -40,7 +41,10 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
   const lastFilter = useRef<string | null>(null)
   const lastComponentId = useRef<string | null>(null)
 
-  const project = route.view !== 'projects' ? data.projects.find((p) => p.id === route.projectId) : undefined
+  const project =
+    route.view !== 'projects' && route.view !== 'common-issues'
+      ? data.projects.find((p) => p.id === route.projectId)
+      : undefined
   const page =
     route.view === 'page' || route.view === 'issue'
       ? data.pages.find((p) => p.id === route.pageId && p.projectId === route.projectId)
@@ -55,11 +59,13 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
       : undefined
   const missing =
     ready &&
-    ((route.view !== 'projects' && !project) ||
-      ((route.view === 'page' || route.view === 'issue') && !page) ||
-      (route.view === 'issue' && !issue) ||
-      (route.view === 'component' && !component) ||
-      (route.view === 'issues' && !isFilterValue(route.filter, route.value)))
+    (route.view === 'common-issues'
+      ? !data.isOwner
+      : (route.view !== 'projects' && !project) ||
+        ((route.view === 'page' || route.view === 'issue') && !page) ||
+        (route.view === 'issue' && !issue) ||
+        (route.view === 'component' && !component) ||
+        (route.view === 'issues' && !isFilterValue(route.filter, route.value)))
 
   const title = !supabaseConfigured
     ? 'Not configured'
@@ -67,7 +73,9 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
       ? 'Sign in'
       : missing
         ? 'Not found'
-        : issue
+        : route.view === 'common-issues'
+          ? 'Common issues'
+          : issue
           ? `Issue #${issue.number}: ${issue.description}`
           : route.view === 'issues' && project
             ? `${filterTitle(route.filter, route.value)} · ${project.name}`
@@ -147,6 +155,9 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
   }, [focusKey])
 
   const crumbs: { label: string; href: string }[] = [{ label: 'Projects', href: hrefFor.projects() }]
+  if (route.view === 'common-issues' && data.isOwner) {
+    crumbs.push({ label: 'Common issues', href: hrefFor.commonIssues() })
+  }
   if (project) crumbs.push({ label: project.name, href: hrefFor.project(project.id) })
   if (project && page) crumbs.push({ label: page.name, href: hrefFor.page(project.id, page.id) })
   if (project && route.view === 'issues') {
@@ -195,6 +206,17 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
               Back to site
             </a>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            {ready && data.isOwner && (
+              <a
+                href={hrefFor.commonIssues()}
+                aria-current={route.view === 'common-issues' ? 'page' : undefined}
+                className={`rounded text-sm font-medium ${
+                  route.view === 'common-issues' ? 'font-semibold text-ink' : 'text-slate hover:text-ink'
+                }`}
+              >
+                Common issues
+              </a>
+            )}
             {auth.status === 'signed-in' && (
               <div className="flex flex-wrap items-center gap-3 border-l border-divider pl-4">
                 <p className="m-0 text-[0.8125rem] text-slate">
@@ -294,6 +316,8 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
               .
             </p>
           </div>
+        ) : route.view === 'common-issues' ? (
+          <CommonIssuesView />
         ) : route.view === 'issues' && project ? (
           <IssueListView
             key={`${route.filter}:${route.value}`}

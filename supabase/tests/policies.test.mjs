@@ -277,5 +277,101 @@ check((await owner.from('issue_images').select('id').eq('project_id', projA.id))
 await owner.storage.from(BUCKET).remove([pathA, pathB, pathH, pathHP])
 await owner.from('projects').delete().eq('id', projB.id)
 
+// ─── Common issues library: owners only ───
+const ownerLibrary = (await owner.from('common_issues').select('id, platform, number, description, examples')).data ?? []
+check(ownerLibrary.length >= 152, 'owner can read the common issues library')
+check(
+  ownerLibrary.some((row) => row.id === 'desktop-1' && row.platform === 'Desktop' && row.description),
+  'seeded library includes desktop-1',
+)
+check(!JSON.stringify(ownerLibrary).toLowerCase().includes('target.com'), 'seeded common issues contain no target.com links')
+const libraryNumber = 100000 + (run % 1000000)
+const createdLibrary = await owner
+  .from('common_issues')
+  .insert({
+    id: `policy-${run}`,
+    platform: 'Desktop',
+    number: libraryNumber,
+    description: 'Policy test common issue',
+    expected_behavior: 'It is announced.',
+    fix: 'Add a name.',
+    priority: 'Major',
+    wcag: ['4.1.2'],
+    category: 'Test',
+    comments: 'policy test',
+    examples: [{ kind: 'External', label: 'MDN', url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility' }],
+  })
+  .select()
+  .single()
+check(!createdLibrary.error && createdLibrary.data?.description === 'Policy test common issue', 'owner can add a common issue')
+const editedLibrary = await owner
+  .from('common_issues')
+  .update({ description: 'Renamed policy test common issue', priority: 'UX / Content' })
+  .eq('id', `policy-${run}`)
+  .select()
+  .single()
+check(
+  !editedLibrary.error &&
+    editedLibrary.data?.description === 'Renamed policy test common issue' &&
+    editedLibrary.data?.priority === 'UX / Content',
+  'owner can edit a common issue',
+)
+const blockedText = await owner.from('common_issues').update({ fix: 'See https://www.target.com/help' }).eq('id', `policy-${run}`)
+check(!!blockedText.error, 'common issues cannot include a target.com link')
+check(
+  (await owner.from('common_issues').select('fix').eq('id', `policy-${run}`).single()).data?.fix === 'Add a name.',
+  'rejected target.com edit is not saved',
+)
+const blockedExample = await owner
+  .from('common_issues')
+  .update({ examples: [{ kind: 'External', label: 'Store', url: 'https://www.target.com/c/accessibility' }] })
+  .eq('id', `policy-${run}`)
+check(!!blockedExample.error, 'common issue references cannot link to target.com')
+const blockedInsert = await owner.from('common_issues').insert({
+  id: `target-${run}`,
+  platform: 'iOS',
+  number: libraryNumber + 1,
+  description: 'See target.com/help for the pattern',
+  examples: [],
+})
+check(!!blockedInsert.error, 'owner cannot add a common issue that mentions target.com')
+check((await owner.from('common_issues').select('id').eq('id', `target-${run}`)).data?.length === 0, 'rejected common issue was not stored')
+check(
+  !!(await owner.from('common_issues').insert({
+    id: `bad-kind-${run}`,
+    platform: 'Mobile',
+    number: libraryNumber + 2,
+    description: 'Bad example kind',
+    examples: [{ kind: 'Website', label: 'Docs', url: 'https://www.w3.org/' }],
+  })).error,
+  'common issue references must use a known type',
+)
+check((await viewer.from('common_issues').select('id')).data?.length === 0, 'viewer cannot see common issues')
+check(
+  !!(await viewer.from('common_issues').insert({ id: `viewer-${run}`, platform: 'Desktop', number: libraryNumber + 3, description: 'Nope' })).error,
+  'viewer cannot add a common issue',
+)
+await viewer.from('common_issues').update({ description: 'Hijacked' }).eq('id', `policy-${run}`)
+check(
+  (await owner.from('common_issues').select('description').eq('id', `policy-${run}`).single()).data?.description ===
+    'Renamed policy test common issue',
+  'viewer cannot edit a common issue',
+)
+await viewer.from('common_issues').delete().eq('id', `policy-${run}`)
+check((await owner.from('common_issues').select('id').eq('id', `policy-${run}`)).data?.length === 1, 'viewer cannot remove a common issue')
+check((await stranger.from('common_issues').select('id')).data?.length === 0, 'signed-in stranger cannot see common issues')
+check(
+  !!(await stranger.from('common_issues').insert({ id: `stranger-${run}`, platform: 'Desktop', number: libraryNumber + 4, description: 'Nope' })).error,
+  'signed-in stranger cannot add a common issue',
+)
+const anonLibrary = await anon.from('common_issues').select('id')
+check(!!anonLibrary.error || (anonLibrary.data ?? []).length === 0, 'signed-out requests cannot see common issues')
+check(
+  !!(await anon.from('common_issues').insert({ id: `anon-${run}`, platform: 'Desktop', number: libraryNumber + 5, description: 'Nope' })).error,
+  'signed-out requests cannot add a common issue',
+)
+check(!(await owner.from('common_issues').delete().eq('id', `policy-${run}`)).error, 'owner can remove a common issue')
+check((await owner.from('common_issues').select('id').eq('id', `policy-${run}`)).data?.length === 0, 'removed common issue is gone')
+
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll policy checks passed')
 process.exit(failures ? 1 : 0)

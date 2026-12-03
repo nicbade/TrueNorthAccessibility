@@ -234,6 +234,14 @@ screenshots** on the component's page. Each screenshot needs alt text. They show
 open full size when clicked. Removing a screenshot, or deleting the component, deletes the files. Viewers can
 see them but not change them. This needs the `20261125180000_component_images.sql` migration.
 
+**Common issues:** the library that fills in a new issue lives at `/audit-hub#/common-issues`. Owners reach it
+from **Common issues** in the header and on the projects page. An owner can add, edit, and remove entries
+(description, expected behavior, fix, severity, WCAG, category, comments, and references). The list is stored
+in `common_issues`, so edits survive a refresh and a deploy. Viewers and signed-out visitors cannot open the
+page or read or change the list; row level security allows only an owner (`public.is_owner()`). The migration
+`20261203120000_common_issues.sql` copies the built-in library into that table. References and text cannot
+include target.com. The GitHub integration applies the migration when it is merged.
+
 Database changes for these features are in `supabase/migrations/`. The GitHub integration applies them when
 the pull request is merged into `master`. Without the integration, run the new migration file in the SQL editor.
 

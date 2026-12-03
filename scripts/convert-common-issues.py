@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Convert the common issues workbook (Numbers export) into src/data/commonIssues.json.
 
+Audit Hub reads and edits the library from public.common_issues. This file is the
+source for that table's seed migration and a read-only fallback until the
+migration is applied. Do not put target.com links in the workbook output.
+
 Usage: python3 scripts/convert-common-issues.py path/to/common-issues-audit.xlsx
 Requires: pip install openpyxl
 

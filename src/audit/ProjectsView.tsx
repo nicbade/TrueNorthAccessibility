@@ -24,9 +24,14 @@ export default function ProjectsView() {
           </p>
         </div>
         {data.isOwner && (
-          <button type="button" className={button('primary')} onClick={() => setCreating(true)}>
-            <span aria-hidden="true">+</span> New project
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <a href={hrefFor.commonIssues()} className={button('secondary')}>
+              Common issues
+            </a>
+            <button type="button" className={button('primary')} onClick={() => setCreating(true)}>
+              <span aria-hidden="true">+</span> New project
+            </button>
+          </div>
         )}
       </div>
 
