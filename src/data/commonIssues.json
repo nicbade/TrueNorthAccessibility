@@ -1116,6 +1116,28 @@
     ]
   },
   {
+    "id": "desktop-55",
+    "platform": "Desktop",
+    "number": 55,
+    "description": "This control behaves like a button but is marked up as a link.",
+    "expectedBehavior": "Controls that perform an action on the page (such as opening a modal, expanding content, or submitting a form) should be announced as buttons to screen reader users and should activate with both the Enter and Space keys. Links should only be used to navigate to a new page or location.",
+    "fix": "Replace the <a> with <button type=\"button\">.\nKeep the styling in CSS.\nAvoid <a role=\"button\">. It needs extra JavaScript to add Space key support, and a native button is simpler.",
+    "priority": "Major",
+    "wcag": [
+      "4.1.2",
+      "1.3.1"
+    ],
+    "category": "Buttons/Links",
+    "comments": "",
+    "examples": [
+      {
+        "kind": "External",
+        "label": "MDN: The Button element",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/button"
+      }
+    ]
+  },
+  {
     "id": "ios-1",
     "platform": "iOS",
     "number": 1,
