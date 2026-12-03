@@ -279,10 +279,20 @@ await owner.from('projects').delete().eq('id', projB.id)
 
 // ─── Common issues library: owners only ───
 const ownerLibrary = (await owner.from('common_issues').select('id, platform, number, description, examples')).data ?? []
-check(ownerLibrary.length >= 152, 'owner can read the common issues library')
+check(ownerLibrary.length >= 153, 'owner can read the common issues library')
 check(
   ownerLibrary.some((row) => row.id === 'desktop-1' && row.platform === 'Desktop' && row.description),
   'seeded library includes desktop-1',
+)
+check(
+  ownerLibrary.some(
+    (row) =>
+      row.id === 'desktop-55' &&
+      row.platform === 'Desktop' &&
+      row.number === 55 &&
+      row.description === 'This control behaves like a button but is marked up as a link.',
+  ),
+  'seeded library includes desktop-55',
 )
 check(!JSON.stringify(ownerLibrary).toLowerCase().includes('target.com'), 'seeded common issues contain no target.com links')
 const libraryNumber = 100000 + (run % 1000000)
