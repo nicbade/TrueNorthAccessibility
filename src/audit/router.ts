@@ -5,6 +5,7 @@ export const HUB_PATH = '/audit-hub'
 
 export type HubRoute =
   | { view: 'projects' }
+  | { view: 'common-issues' }
   | { view: 'project'; projectId: string }
   | { view: 'page'; projectId: string; pageId: string }
   | { view: 'issue'; projectId: string; pageId: string; issueId: string }
@@ -44,6 +45,7 @@ export function parseRoute(hash: string): HubRoute {
   const path = queryAt === -1 ? raw : raw.slice(0, queryAt)
   const query = new URLSearchParams(queryAt === -1 ? '' : raw.slice(queryAt + 1))
   const parts = path.split('/').filter(Boolean).map(decodeURIComponent)
+  if (parts[0] === 'common-issues' && parts.length === 1) return { view: 'common-issues' }
   if (parts[0] === 'projects' && parts[1]) {
     if (parts[2] === 'pages' && parts[3]) {
       if (parts[4] === 'issues' && parts[5]) {
@@ -73,6 +75,7 @@ export function parseRoute(hash: string): HubRoute {
 
 export const hrefFor = {
   projects: () => `${HUB_PATH}#/`,
+  commonIssues: () => `${HUB_PATH}#/common-issues`,
   project: (projectId: string) => `${HUB_PATH}#/projects/${encodeURIComponent(projectId)}`,
   page: (projectId: string, pageId: string) =>
     `${HUB_PATH}#/projects/${encodeURIComponent(projectId)}/pages/${encodeURIComponent(pageId)}`,

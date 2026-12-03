@@ -1,7 +1,6 @@
 import { useId, useRef, useState, type ClipboardEvent, type FormEvent } from 'react'
 import {
   CATEGORIES,
-  COMMON_ISSUES,
   EXAMPLE_KINDS,
   PRIORITIES,
   type CommonIssue,
@@ -56,7 +55,7 @@ function fromIssue(issue: Issue): FormState {
 
 export default function IssueForm({ issue, projectId, platform, pageName, onSubmit, onClose }: Props) {
   const id = useId()
-  const { isOwner, components: allComponents } = useAuditData()
+  const { isOwner, components: allComponents, commonIssues } = useAuditData()
   const components = allComponents.filter((c) => c.projectId === projectId)
   const [creatingComponent, setCreatingComponent] = useState(false)
   const componentRef = useRef<HTMLSelectElement>(null)
@@ -92,7 +91,10 @@ export default function IssueForm({ issue, projectId, platform, pageName, onSubm
   }
 
   const wcagIds = parseWcagList(values.wcagText)
-  const source = values.commonIssueId ? COMMON_ISSUES.find((c) => c.id === values.commonIssueId) : undefined
+  const source = values.commonIssueId ? commonIssues.find((c) => c.id === values.commonIssueId) : undefined
+  const categories = Array.from(
+    new Set([...CATEGORIES, ...commonIssues.map((issue) => issue.category).filter(Boolean)]),
+  ).sort((a, b) => a.localeCompare(b))
 
   const onPaste = async (e: ClipboardEvent) => {
     const files = imageFilesFrom(e.clipboardData.items)
@@ -327,7 +329,7 @@ export default function IssueForm({ issue, projectId, platform, pageName, onSubm
             onChange={(e) => set('category', e.target.value)}
           />
           <datalist id={`${id}-categories`}>
-            {CATEGORIES.map((c) => (
+            {categories.map((c) => (
               <option key={c} value={c} />
             ))}
           </datalist>

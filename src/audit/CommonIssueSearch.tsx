@@ -1,5 +1,6 @@
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { PLATFORMS, searchCommonIssues, type CommonIssue, type Platform } from '../data/commonIssues'
+import { useAuditData } from './store'
 import Badge from './ui/Badge'
 import { hint, input, label } from './ui/styles'
 
@@ -32,7 +33,11 @@ export default function CommonIssueSearch({ defaultPlatform, onSelect }: Props) 
   const [active, setActive] = useState(-1)
   const listRef = useRef<HTMLUListElement>(null)
 
-  const results = useMemo(() => searchCommonIssues(query, platform, 40), [query, platform])
+  const { commonIssues } = useAuditData()
+  const results = useMemo(
+    () => searchCommonIssues(commonIssues, query, platform, 40),
+    [commonIssues, query, platform],
+  )
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
   const expanded = open && results.length > 0
 
