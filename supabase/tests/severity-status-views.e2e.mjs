@@ -281,8 +281,8 @@ for (const name of [/^Edit issue/, /^Move issue/, /^Delete issue/]) {
   )
 }
 expect(
-  (await v.getByRole('combobox', { name: /Status for issue/ }).count()) === 0,
-  'viewer cannot change status',
+  (await v.getByRole('combobox', { name: /Status for issue/ }).count()) === 3,
+  'viewer has a status control on each listed issue',
 )
 await both(v, 'viewer Blocker issues')
 await shot(v, 'viewer-blocker-issues', true)

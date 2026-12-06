@@ -357,8 +357,8 @@ for (const name of [/^Edit issue/, /^Move issue/, /^Delete issue/]) {
   )
 }
 expect(
-  (await v.getByRole('combobox', { name: /Status for issue/ }).count()) === 0,
-  'viewer cannot change status',
+  (await v.getByRole('combobox', { name: /Status for issue/ }).count()) === 1,
+  'viewer has a status control on the result',
 )
 await both(v, 'viewer search "label"')
 await shot(v, 'viewer-search-results', true)

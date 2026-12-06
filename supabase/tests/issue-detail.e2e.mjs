@@ -1,6 +1,6 @@
 // End-to-end check of the issue detail view (#/projects/:id/pages/:pid/issues/:iid) for the owner and a
 // view-only client: opening from the list, prev/next, back to the page with focus restored, large
-// screenshots, comments, and owner-only status/edit/copy/delete.
+// screenshots, comments, status changes by owner and viewer, and owner-only edit/copy/delete.
 // Needs a local stack (`supabase start`), the app built against it and served on HUB_URL (see
 // sign-in-link-scanner.e2e.mjs) and Playwright + @supabase/supabase-js.
 // Run: SUPABASE_SECRET_KEY=<secret key> SUPABASE_ANON_KEY=<publishable key> node supabase/tests/issue-detail.e2e.mjs
@@ -189,7 +189,18 @@ for (const [name, text] of [
   expect((await section.innerText()).includes(text), `shows ${name}`)
 }
 const details = await o.locator('dl').first().innerText()
-expect(details.includes('2.2.2 Pause, Stop, Hide (Level A)') && details.includes('Homepage hero'), 'details list WCAG names and location')
+expect(details.includes('2.2.2 Pause, Stop, Hide (Level A)'), 'details list WCAG names')
+expect(!details.includes('Location') && !details.includes('Homepage hero'), 'location is not in the details grid')
+const locationBox = o.getByRole('region', { name: 'Location' })
+expect((await locationBox.innerText()).includes('Homepage hero'), 'location has its own box')
+expect(
+  await o.evaluate(() => {
+    const [actions, location, details] = ['[aria-label="Issue actions"]', 'section[aria-labelledby$="-location"]', 'section[aria-labelledby$="-details"]'].map((q) => document.querySelector(q))
+    const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+    return after(actions, location) && after(location, details)
+  }),
+  'the location box is between the status box and the details',
+)
 expect((await o.getByText('Issue 1 of 3 on this page').count()) === 1, 'shows the position among the page issues')
 expect((await o.getByRole('link', { name: /^Previous issue #/ }).count()) === 0, 'no Previous link on the first issue')
 await both(o, 'owner issue detail')
@@ -329,11 +340,14 @@ await h1(v).filter({ hasText: 'Home' }).waitFor()
 expect((await v.getByRole('button', { name: /^Move/ }).count()) === 0, 'viewer has no Move action in the issue list')
 await click(v.getByRole('link', { name: 'Open full view of issue #1' }))
 await h1(v).filter({ hasText: 'Hero carousel cannot be paused' }).waitFor()
-expect((await v.getByRole('group', { name: 'Issue actions' }).count()) === 0, 'viewer has no issue actions')
+const vActions = v.getByRole('group', { name: 'Issue actions' })
+expect((await vActions.getByRole('button').count()) === 0, 'viewer issue actions have no owner buttons')
 for (const name of ['Edit issue', 'Delete issue', 'Copy to a page']) {
   expect((await v.getByRole('button', { name }).count()) === 0, `viewer has no ${name} button`)
 }
-expect((await v.getByRole('combobox', { name: 'Status' }).count()) === 0, 'viewer cannot change the status')
+await vActions.getByLabel('Status').selectOption('In progress')
+await v.getByText('Status: In progress').first().waitFor()
+expect((await one(api.from('issues').select('status').eq('id', first.id).single())).status === 'In progress', 'viewer can change the status from the issue view')
 expect((await v.getByRole('button', { name: /^Move/ }).count()) === 0, 'viewer has no Move action in the issue view')
 expect((await v.getByRole('button', { name: /Enlarge screenshot 1/ }).count()) === 1, 'viewer sees the large screenshot')
 const field = v.getByLabel('Add a comment on issue #1')

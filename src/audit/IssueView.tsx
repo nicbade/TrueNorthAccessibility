@@ -128,34 +128,34 @@ export default function IssueView({ project, page, issue }: Props) {
         </div>
       </header>
 
-      {isOwner && (
-        <div
-          role="group"
-          aria-label="Issue actions"
-          className={`${card} mt-5 flex flex-wrap items-end justify-between gap-3 p-4`}
-        >
-          <div>
-            <label htmlFor={`${id}-status`} className={label}>
-              Status
-            </label>
-            <select
-              id={`${id}-status`}
-              className={`${input} w-auto`}
-              value={issue.status}
-              onChange={(e) => {
-                const value = e.target.value as IssueStatus
-                updateIssueStatus(issue.id, value).then(
-                  () => setAnnouncement(`Issue #${issue.number} marked ${value}.`),
-                  (err) =>
-                    setAnnouncement(err instanceof Error ? err.message : 'Could not update the status.'),
-                )
-              }}
-            >
-              {STATUSES.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </div>
+      <div
+        role="group"
+        aria-label="Issue actions"
+        className={`${card} mt-5 flex flex-wrap items-end justify-between gap-3 p-4`}
+      >
+        <div>
+          <label htmlFor={`${id}-status`} className={label}>
+            Status
+          </label>
+          <select
+            id={`${id}-status`}
+            className={`${input} w-auto`}
+            value={issue.status}
+            onChange={(e) => {
+              const value = e.target.value as IssueStatus
+              updateIssueStatus(issue.id, value).then(
+                () => setAnnouncement(`Issue #${issue.number} marked ${value}.`),
+                (err) =>
+                  setAnnouncement(err instanceof Error ? err.message : 'Could not update the status.'),
+              )
+            }}
+          >
+            {STATUSES.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </div>
+        {isOwner && (
           <div className="flex flex-wrap gap-2">
             <button type="button" className={button('secondary')} onClick={() => setEditing(true)}>
               Edit issue
@@ -170,13 +170,20 @@ export default function IssueView({ project, page, issue }: Props) {
               Delete issue
             </button>
           </div>
-        </div>
-      )}
+        )}
+      </div>
       <div role="status" aria-live="polite" className="sr-only">
         {announcement}
       </div>
 
-      <section aria-labelledby={`${id}-details`} className={`${card} mt-6 p-5`}>
+      <section aria-labelledby={`${id}-location`} className={`${card} mt-5 p-4`}>
+        <h2 id={`${id}-location`} className="m-0 text-[0.8125rem] font-semibold text-ink">
+          Location
+        </h2>
+        <p className="m-0 mt-1 whitespace-pre-line break-words text-[0.9375rem]">{issue.location || 'Not set'}</p>
+      </section>
+
+      <section aria-labelledby={`${id}-details`} className={`${card} mt-5 p-5`}>
         <h2 id={`${id}-details`} className="sr-only">
           Details
         </h2>
@@ -184,7 +191,6 @@ export default function IssueView({ project, page, issue }: Props) {
           <Field term="Priority">{issue.priority || 'Not set'}</Field>
           <Field term="Status">{issue.status}</Field>
           <Field term="Category">{issue.category || 'Not set'}</Field>
-          <Field term="Location">{issue.location || 'Not set'}</Field>
           <Field term="Scope">{issue.siteWide ? 'Site-wide' : 'This page only'}</Field>
           <Field term="Component">
             {component ? (
