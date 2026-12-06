@@ -693,9 +693,9 @@ export async function saveIssue(
 
 export async function updateIssueStatus(id: string, status: Issue['status']) {
   const row = check(
-    await db().from('issues').update({ status }).eq('id', id).select().single(),
+    await db().rpc('set_issue_status', { issue_id: id, new_status: status }).single<Row>(),
     'update the status',
-  )
+  )!
   commit({
     issues: state.issues.map((i) =>
       i.id === id ? { ...i, status: row.status, updatedAt: row.updated_at } : i,

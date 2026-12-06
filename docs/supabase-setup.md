@@ -5,8 +5,9 @@ Audit Hub (`/audit-hub`) stores projects, pages, issues and screenshots in the S
 Audit Hub is **invitation only**: nobody can create an account from the sign-in page. Accounts are created only
 when you invite someone from **Viewer access**.
 You are the **owner** and can edit everything. Anyone you invite to a project is a **viewer**: they can see
-that project's dashboard, pages, issues and screenshots and export it to Excel, but cannot change anything.
-Row Level Security and Storage policies enforce this in the database, not just in the UI.
+that project's dashboard, pages, issues and screenshots, export it to Excel, comment, and change an issue's status,
+but cannot change anything else. Row Level Security and Storage policies enforce this in the database, not just in
+the UI.
 
 Everything Supabase needs is in the repo's `supabase/` folder:
 
@@ -175,6 +176,11 @@ anything, and the database rules stop anyone else from adding viewers.
 
 What viewers can do:
 
+- **Change an issue's status** (Open, In progress, Needs retest, Fixed, Won't fix) from the issue card or the issue
+  view, on any page they can see. They cannot change any other part of an issue. The database enforces this: viewers
+  still cannot update the `issues` table directly, and the status goes through the `set_issue_status` function, which
+  changes only the status and refuses issues on hidden pages or in projects the viewer isn't invited to. This needs the
+  `20261206120000_viewer_issue_status.sql` migration.
 - **Comment** on issues and on pages. You see every comment and can delete any of them. Viewers can delete
   only their own comments.
 - **Export to Excel**, which includes only the pages they can see.
@@ -186,9 +192,9 @@ unless you tick **Include hidden pages in export**.
 
 **Issue view:** click an issue's title, or **Open full view**, to open it on its own page with large
 screenshots (select one to enlarge), all details, comments, **Previous issue / Next issue** and **Back to** the
-page. The address can be bookmarked or shared with anyone who has access. Viewers see the same view without the
-edit controls. As owner you can also change the status, **Edit issue**, **Copy to a page**, **Move to page…**
-and **Delete issue** there.
+page. The address can be bookmarked or shared with anyone who has access. Anyone who can see the issue can change
+its status there. As owner you can also **Edit issue**, **Copy to a page**, **Move to page…** and **Delete issue**
+there; viewers don't see those buttons.
 
 **Site-wide issues:** tick **Site-wide issue** when adding or editing an issue that appears across the site
 (header, footer, a shared component) rather than on one page. The issue shows a **Site-wide** badge in the list
@@ -205,7 +211,8 @@ number and leaves the original where it is.
 **Issues by severity or status:** on the project dashboard, each row of **By severity** and **By status** is
 a link to a list of every issue in the project with that severity or status, grouped by page (for example all
 **Blocker** issues). The address can be bookmarked or shared with clients. Viewers see the same list without
-issues on hidden pages. As owner you can change the status, edit, move and delete issues there as on a page.
+issues on hidden pages, and can change an issue's status there. As owner you can also edit, move and delete issues
+there as on a page.
 
 **Searching issues:** the **Search issues** box on the project dashboard searches every page of the project
 by issue number (`#12` or `12`), description, expected behavior, how to fix, auditor notes, location,
@@ -258,6 +265,7 @@ SUPABASE_ANON_KEY=<anon key> SUPABASE_SERVICE_ROLE_KEY=<service role key> node s
 SUPABASE_SERVICE_ROLE_KEY=<service role key> node supabase/tests/sign-in-link-scanner.e2e.mjs
 SUPABASE_ANON_KEY=<publishable key> SUPABASE_SECRET_KEY=<secret key> node supabase/tests/feedback-batch.e2e.mjs
 SUPABASE_ANON_KEY=<publishable key> SUPABASE_SECRET_KEY=<secret key> node supabase/tests/invite-only.e2e.mjs
+SUPABASE_ANON_KEY=<publishable key> SUPABASE_SECRET_KEY=<secret key> node supabase/tests/viewer-issue-status.e2e.mjs
 ```
 
 `supabase start` also serves the `manage-viewer` function locally. Local sign-in emails appear in Mailpit at `http://127.0.0.1:54324`. Local owner:

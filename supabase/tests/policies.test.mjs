@@ -142,6 +142,67 @@ check((await viewer.from('issues').select('id').eq('id', issueH.id)).data?.lengt
 check(!(await viewer.storage.from(BUCKET).download(pathH)).error, 'unhiding a page restores screenshot access')
 await owner.from('pages').update({ hidden: true }).eq('id', pageH.id)
 
+// ─── Viewers can change issue status (set_issue_status), and nothing else ───
+const { data: issueB } = await owner
+  .from('issues')
+  .insert({ project_id: projB.id, page_id: pageB.id, number: 1, description: 'Private finding' })
+  .select()
+  .single()
+const issueRow = async (id) => (await owner.from('issues').select('*').eq('id', id).single()).data
+const withoutStatus = ({ status, updated_at, ...rest }) => JSON.stringify(rest)
+const setStatus = (client, id, status) => client.rpc('set_issue_status', { issue_id: id, new_status: status }).single()
+const beforeStatus = await issueRow(issueA.id)
+await new Promise((r) => setTimeout(r, 20))
+const vStatus = await setStatus(viewer, issueA.id, 'In progress')
+check(!vStatus.error && vStatus.data?.status === 'In progress', 'viewer can change the status of an issue they can see')
+const afterStatus = await issueRow(issueA.id)
+check(afterStatus.status === 'In progress', 'the status change is saved')
+check(new Date(afterStatus.updated_at) > new Date(beforeStatus.updated_at), 'changing the status updates updated_at')
+check(withoutStatus(afterStatus) === withoutStatus(beforeStatus), 'changing the status leaves every other column as it was')
+for (const status of ['Needs retest', 'Fixed', "Won't fix", 'Open']) {
+  check(!(await setStatus(viewer, issueA.id, status)).error && (await issueRow(issueA.id)).status === status, `viewer can set the status to ${status}`)
+}
+check(!!(await setStatus(viewer, issueA.id, 'Closed')).error, 'unknown statuses are rejected')
+check((await issueRow(issueA.id)).status === 'Open', 'a rejected status is not saved')
+for (const [column, value] of [
+  ['description', 'Hijacked'],
+  ['priority', 'Minor'],
+  ['fix', 'Nothing to fix'],
+  ['comments', 'edited'],
+  ['wcag', ['9.9.9']],
+  ['number', 99],
+  ['page_id', pageH.id],
+  ['location', 'Footer'],
+  ['site_wide', false],
+  ['updated_at', '2000-01-01T00:00:00Z'],
+]) {
+  const before = await issueRow(issueA.id)
+  await viewer.from('issues').update({ [column]: value }).eq('id', issueA.id)
+  await viewer.from('issues').update({ status: 'Fixed', [column]: value }).eq('id', issueA.id)
+  check(JSON.stringify(await issueRow(issueA.id)) === JSON.stringify(before), `viewer cannot change ${column} on an issue directly`)
+}
+check(
+  !!(await viewer.rpc('set_issue_status', { issue_id: issueA.id, new_status: 'Fixed', description: 'Hijacked' })).error,
+  'set_issue_status takes no other columns',
+)
+check(!!(await setStatus(viewer, issueH.id, 'Fixed')).error, 'viewer cannot change the status of an issue on a hidden page')
+check((await issueRow(issueH.id)).status === 'Open', '...and it stays unchanged')
+check(!!(await setStatus(viewer, issueB.id, 'Fixed')).error, "viewer cannot change the status of another project's issue")
+check((await issueRow(issueB.id)).status === 'Open', '...and it stays unchanged')
+check(!!(await setStatus(viewer, crypto.randomUUID(), 'Fixed')).error, 'set_issue_status rejects an unknown issue')
+check(!!(await setStatus(stranger, issueA.id, 'Fixed')).error, 'signed-in stranger cannot change an issue status')
+await stranger.from('issues').update({ status: 'Fixed', description: 'Hijacked' }).eq('id', issueA.id)
+check(!!(await setStatus(anon, issueA.id, 'Fixed')).error, 'signed-out requests cannot change an issue status')
+await anon.from('issues').update({ status: 'Fixed', description: 'Hijacked' }).eq('id', issueA.id)
+const untouched = await issueRow(issueA.id)
+check(untouched.status === 'Open' && untouched.description === 'Missing alt text', 'stranger and signed-out requests change nothing')
+check(!(await setStatus(owner, issueH.id, 'Needs retest')).error && (await issueRow(issueH.id)).status === 'Needs retest', 'owner can change status through set_issue_status, including on hidden pages')
+check(!(await owner.from('issues').update({ status: 'Open', fix: 'Add alt text' }).eq('id', issueH.id)).error && (await issueRow(issueH.id)).fix === 'Add alt text', 'owner can still update any issue column directly')
+await owner.from('pages').update({ hidden: false }).eq('id', pageH.id)
+check(!(await setStatus(viewer, issueH.id, 'Fixed')).error, 'viewer can change the status once the page is unhidden')
+await owner.from('pages').update({ hidden: true }).eq('id', pageH.id)
+await owner.from('issues').update({ status: 'Open' }).eq('id', issueH.id)
+
 // ─── Components ───
 const { data: compA, error: compErr } = await owner
   .from('components')
@@ -272,6 +333,7 @@ check(unconfirmedRows.length === 0, 'unconfirmed email cannot use a viewer invit
 await owner.from('project_viewers').delete().eq('project_id', projA.id).eq('email', emails.viewer)
 check((await viewer.from('projects').select('id')).data?.length === 0, 'removed viewer loses access')
 check(!!(await viewer.storage.from(BUCKET).download(pathA)).error, 'removed viewer loses screenshot access')
+check(!!(await setStatus(viewer, issueA.id, 'Fixed')).error, 'removed viewer can no longer change issue status')
 await owner.from('projects').delete().eq('id', projA.id)
 check((await owner.from('issue_images').select('id').eq('project_id', projA.id)).data.length === 0, 'deleting a project cascades to issues and images')
 await owner.storage.from(BUCKET).remove([pathA, pathB, pathH, pathHP])

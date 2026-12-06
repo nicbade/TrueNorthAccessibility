@@ -23,7 +23,8 @@ type Props = {
   context?: ReactNode
 }
 
-/** An issue in a list (page view, severity/status views). Owner actions show only for owners. */
+/** An issue in a list (page view, severity/status views). Anyone who can see it can change its status; edit,
+ * move and delete show only for owners. */
 export default function IssueCard({
   project,
   page,
@@ -104,23 +105,23 @@ export default function IssueCard({
         </details>
       )}
       <Comments page={page} issue={issue} />
-      {isOwner && (
-        <div className="mt-3 flex flex-wrap items-end justify-between gap-2 border-t border-divider pt-3">
-          <div className="flex items-center gap-2">
-            <label htmlFor={`${id}-status`} className="text-[0.75rem] font-semibold text-slate">
-              Status<span className="sr-only"> for issue #{issue.number}</span>
-            </label>
-            <select
-              id={`${id}-status`}
-              className={`${input} w-auto py-1`}
-              value={issue.status}
-              onChange={(e) => onStatus(issue, e.target.value as IssueStatus)}
-            >
-              {STATUSES.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </div>
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-2 border-t border-divider pt-3">
+        <div className="flex items-center gap-2">
+          <label htmlFor={`${id}-status`} className="text-[0.75rem] font-semibold text-slate">
+            Status<span className="sr-only"> for issue #{issue.number}</span>
+          </label>
+          <select
+            id={`${id}-status`}
+            className={`${input} w-auto py-1`}
+            value={issue.status}
+            onChange={(e) => onStatus(issue, e.target.value as IssueStatus)}
+          >
+            {STATUSES.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </div>
+        {isOwner && (
           <div className="flex gap-1">
             <button type="button" className={button('ghost')} onClick={() => onEdit(issue)}>
               Edit<span className="sr-only"> issue #{issue.number}</span>
@@ -136,8 +137,8 @@ export default function IssueCard({
               Delete<span className="sr-only"> issue #{issue.number}</span>
             </button>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </article>
   )
 }
