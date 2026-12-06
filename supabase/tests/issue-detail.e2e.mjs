@@ -189,7 +189,18 @@ for (const [name, text] of [
   expect((await section.innerText()).includes(text), `shows ${name}`)
 }
 const details = await o.locator('dl').first().innerText()
-expect(details.includes('2.2.2 Pause, Stop, Hide (Level A)') && details.includes('Homepage hero'), 'details list WCAG names and location')
+expect(details.includes('2.2.2 Pause, Stop, Hide (Level A)'), 'details list WCAG names')
+expect(!details.includes('Location') && !details.includes('Homepage hero'), 'location is not in the details grid')
+const locationBox = o.getByRole('region', { name: 'Location' })
+expect((await locationBox.innerText()).includes('Homepage hero'), 'location has its own box')
+expect(
+  await o.evaluate(() => {
+    const [actions, location, details] = ['[aria-label="Issue actions"]', 'section[aria-labelledby$="-location"]', 'section[aria-labelledby$="-details"]'].map((q) => document.querySelector(q))
+    const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+    return after(actions, location) && after(location, details)
+  }),
+  'the location box is between the status box and the details',
+)
 expect((await o.getByText('Issue 1 of 3 on this page').count()) === 1, 'shows the position among the page issues')
 expect((await o.getByRole('link', { name: /^Previous issue #/ }).count()) === 0, 'no Previous link on the first issue')
 await both(o, 'owner issue detail')

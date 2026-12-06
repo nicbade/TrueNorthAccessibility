@@ -63,6 +63,7 @@ const first = await issue(home, 1, {
   description: 'Hero carousel cannot be paused',
   priority: 'Critical',
   wcag: ['2.2.2'],
+  location: 'Homepage hero carousel',
   fix: 'Add a Pause button before the slides.',
 })
 const second = await issue(home, 2, { description: 'Search field has no label', priority: 'Major', wcag: ['1.3.1'] })
@@ -171,12 +172,18 @@ await v.getByText('Status: Fixed').first().waitFor()
 expect((await statusOf(first)) === 'Fixed', 'viewer changes status from the issue view')
 const details = await v.locator('dl').first().innerText()
 expect(details.includes('Fixed'), 'the details list shows the new status')
+expect((await v.getByRole('region', { name: 'Location' }).innerText()).includes('Homepage hero carousel'), 'viewer sees the location in its own box')
+expect(!details.includes('Location'), 'location is not in the details grid')
 await both(v, 'viewer issue view after status change')
 await actions.getByLabel('Status').hover()
 await shot(v, 'viewer-issue-view-status')
 await v.reload()
 await h1(v).filter({ hasText: 'Hero carousel cannot be paused' }).waitFor()
 expect((await actions.getByLabel('Status').inputValue()) === 'Fixed', 'the new status survives a reload')
+await click(v.getByRole('link', { name: 'Next issue #2' }))
+await h1(v).filter({ hasText: 'Search field has no label' }).waitFor()
+expect((await v.getByRole('region', { name: 'Location' }).innerText()).includes('Not set'), 'an empty location shows "Not set"')
+await both(v, 'viewer issue view with no location')
 
 // Direct API calls from the viewer's browser session: other columns and hidden pages stay locked
 const tampered = await v.evaluate(
