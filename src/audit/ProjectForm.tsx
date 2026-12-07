@@ -3,6 +3,7 @@ import { PLATFORMS, type Platform } from '../data/commonIssues'
 import type { ProjectInput } from './store'
 import type { Project } from './types'
 import Dialog from './ui/Dialog'
+import RequiredNote from './ui/RequiredNote'
 import { button, hint, input, label } from './ui/styles'
 
 type Props = {
@@ -37,7 +38,7 @@ export default function ProjectForm({ project, onSubmit, onClose }: Props) {
     e.preventDefault()
     if (!values.name.trim()) {
       setError('Enter a project name.')
-      document.getElementById(`${id}-name`)?.focus()
+      requestAnimationFrame(() => document.getElementById(`${id}-name`)?.focus())
       return
     }
     setSaving(true)
@@ -66,6 +67,7 @@ export default function ProjectForm({ project, onSubmit, onClose }: Props) {
       }
     >
       <form id={formId} onSubmit={(e) => void submit(e)} noValidate className="grid gap-4 sm:grid-cols-2">
+        <RequiredNote className="sm:col-span-2" />
         {saveError && (
           <p
             role="alert"
@@ -93,7 +95,7 @@ export default function ProjectForm({ project, onSubmit, onClose }: Props) {
             aria-describedby={error ? `${id}-name-error` : undefined}
           />
           {error && (
-            <p id={`${id}-name-error`} className="m-0 mt-1 text-[0.75rem] font-semibold text-danger-text">
+            <p id={`${id}-name-error`} role="alert" className="m-0 mt-1 text-[0.75rem] font-semibold text-danger-text">
               {error}
             </p>
           )}

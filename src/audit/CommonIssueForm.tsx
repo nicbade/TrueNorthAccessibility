@@ -14,6 +14,7 @@ import {
 } from '../data/commonIssues'
 import { getWcag, parseWcagList } from '../data/wcag'
 import Dialog from './ui/Dialog'
+import RequiredNote from './ui/RequiredNote'
 import { button, hint, input, label } from './ui/styles'
 
 type Props = {
@@ -221,6 +222,7 @@ export default function CommonIssueForm({
         noValidate
         className='grid gap-4 sm:grid-cols-2'
       >
+        <RequiredNote className='sm:col-span-2' />
         {error && (
           <p
             role='alert'
@@ -236,6 +238,7 @@ export default function CommonIssueForm({
           </label>
           <select
             id={`${id}-platform`}
+            data-autofocus
             className={input}
             value={fields.platform}
             onChange={(event) => {
@@ -258,7 +261,10 @@ export default function CommonIssueForm({
 
         <div>
           <label htmlFor={`${id}-number`} className={label}>
-            Number
+            Number{' '}
+            <span aria-hidden='true' className='text-danger-text'>
+              *
+            </span>
           </label>
           <input
             id={`${id}-number`}
@@ -283,7 +289,6 @@ export default function CommonIssueForm({
           </label>
           <textarea
             id={`${id}-description`}
-            data-autofocus
             rows={3}
             className={input}
             value={fields.description}

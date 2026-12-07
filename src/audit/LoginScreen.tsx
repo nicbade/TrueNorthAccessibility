@@ -67,6 +67,7 @@ function SignInForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [emailError, setEmailError] = useState('')
+  const [passwordError, setPasswordError] = useState('')
   const [error, setError] = useState('')
   const [sentTo, setSentTo] = useState('')
   const [busy, setBusy] = useState(false)
@@ -79,15 +80,18 @@ function SignInForm() {
     const value = email.trim()
     if (!EMAIL_RE.test(value)) {
       setEmailError('Enter your email address, like name@example.com.')
-      emailRef.current?.focus()
+      setPasswordError('')
+      // Focus after the render that marks the field invalid, so it is announced with its error.
+      requestAnimationFrame(() => emailRef.current?.focus())
       return
     }
     setEmailError('')
     if (mode === 'password' && !password) {
-      setError('Enter your password.')
-      passwordRef.current?.focus()
+      setPasswordError('Enter your password.')
+      requestAnimationFrame(() => passwordRef.current?.focus())
       return
     }
+    setPasswordError('')
     setBusy(true)
     try {
       if (mode === 'link') {
@@ -114,7 +118,7 @@ function SignInForm() {
     const value = code.replace(/\s/g, '')
     if (!CODE_RE.test(value)) {
       setCodeError('Enter the 6-digit code from the email.')
-      codeRef.current?.focus()
+      requestAnimationFrame(() => codeRef.current?.focus())
       return
     }
     setCodeError('')
@@ -123,7 +127,7 @@ function SignInForm() {
       await verifyEmailCode(sentTo, value)
     } catch {
       setCodeError('That code is incorrect or has expired. Check the latest email, or request a new link.')
-      codeRef.current?.focus()
+      requestAnimationFrame(() => codeRef.current?.focus())
     } finally {
       setCodeBusy(false)
     }
@@ -220,7 +224,7 @@ function SignInForm() {
                 aria-describedby={emailError ? `${id}-email-error` : undefined}
               />
               {emailError && (
-                <p id={`${id}-email-error`} className="m-0 mt-1 text-xs font-semibold text-danger-text">
+                <p id={`${id}-email-error`} role="alert" className="m-0 mt-1 text-xs font-semibold text-danger-text">
                   {emailError}
                 </p>
               )}
@@ -238,7 +242,18 @@ function SignInForm() {
                   className={input}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  aria-invalid={passwordError ? true : undefined}
+                  aria-describedby={passwordError ? `${id}-password-error` : undefined}
                 />
+                {passwordError && (
+                  <p
+                    id={`${id}-password-error`}
+                    role="alert"
+                    className="m-0 mt-1 text-xs font-semibold text-danger-text"
+                  >
+                    {passwordError}
+                  </p>
+                )}
               </div>
             )}
             {error && (
@@ -258,6 +273,7 @@ function SignInForm() {
               onClick={() => {
                 setMode(mode === 'link' ? 'password' : 'link')
                 setError('')
+                setPasswordError('')
                 requestAnimationFrame(() => (mode === 'link' ? passwordRef : emailRef).current?.focus())
               }}
             >

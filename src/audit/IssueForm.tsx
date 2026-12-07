@@ -16,6 +16,7 @@ import { imageFilesFrom } from './issueImages'
 import { createComponent, useAuditData } from './store'
 import { STATUSES, type Issue, type IssueDraft, type IssueStatus } from './types'
 import Dialog from './ui/Dialog'
+import RequiredNote from './ui/RequiredNote'
 import { button, hint, input, label } from './ui/styles'
 
 type Props = {
@@ -113,7 +114,8 @@ export default function IssueForm({ issue, projectId, platform, pageName, onSubm
     e.preventDefault()
     if (!values.description.trim()) {
       setError('Enter a description of the issue.')
-      descRef.current?.focus()
+      // Focus after the render that marks the field invalid, so it is announced with its error.
+      requestAnimationFrame(() => descRef.current?.focus())
       return
     }
     const { wcagText, ...rest } = values
@@ -172,6 +174,7 @@ export default function IssueForm({ issue, projectId, platform, pageName, onSubm
         noValidate
         className="mt-5 grid gap-4 sm:grid-cols-2"
       >
+        <RequiredNote className="sm:col-span-2" />
         {saveError && (
           <p
             role="alert"
@@ -221,6 +224,7 @@ export default function IssueForm({ issue, projectId, platform, pageName, onSubm
           {error && (
             <p
               id={`${id}-description-error`}
+              role="alert"
               className="m-0 mt-1 text-[0.75rem] font-semibold text-danger-text"
             >
               {error}
@@ -385,7 +389,7 @@ export default function IssueForm({ issue, projectId, platform, pageName, onSubm
           <input
             id={`${id}-site-wide`}
             type="checkbox"
-            className="mt-0.5 h-4 w-4 shrink-0 accent-forest-btn"
+            className="mt-0.5 h-4 w-4 shrink-0 accent-forest"
             checked={values.siteWide}
             onChange={(e) => set('siteWide', e.target.checked)}
             aria-describedby={`${id}-site-wide-hint`}

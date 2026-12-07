@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import type { PageInput } from './store'
 import type { AuditPage } from './types'
 import Dialog from './ui/Dialog'
+import RequiredNote from './ui/RequiredNote'
 import { button, input, label } from './ui/styles'
 
 type Props = {
@@ -26,7 +27,7 @@ export default function PageForm({ page, onSubmit, onClose }: Props) {
     e.preventDefault()
     if (!values.name.trim()) {
       setError('Enter a page name.')
-      document.getElementById(`${id}-name`)?.focus()
+      requestAnimationFrame(() => document.getElementById(`${id}-name`)?.focus())
       return
     }
     setSaving(true)
@@ -55,6 +56,7 @@ export default function PageForm({ page, onSubmit, onClose }: Props) {
       }
     >
       <form id={formId} onSubmit={(e) => void submit(e)} noValidate className="grid gap-4">
+        <RequiredNote />
         {saveError && (
           <p
             role="alert"
@@ -83,7 +85,7 @@ export default function PageForm({ page, onSubmit, onClose }: Props) {
             aria-describedby={error ? `${id}-name-error` : undefined}
           />
           {error && (
-            <p id={`${id}-name-error`} className="m-0 mt-1 text-[0.75rem] font-semibold text-danger-text">
+            <p id={`${id}-name-error`} role="alert" className="m-0 mt-1 text-[0.75rem] font-semibold text-danger-text">
               {error}
             </p>
           )}

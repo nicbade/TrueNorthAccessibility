@@ -6,6 +6,7 @@ import { DuplicateComponentNameError, type ComponentInput } from './store'
 import type { Component, IssueImage } from './types'
 import type { ConfirmOptions } from './ui/ConfirmDialog'
 import Dialog from './ui/Dialog'
+import RequiredNote from './ui/RequiredNote'
 import { button, hint, input, label } from './ui/styles'
 
 type Props = {
@@ -71,7 +72,7 @@ export default function ComponentForm({ component, description, mode = 'all', on
     e.preventDefault()
     if (!values.name.trim()) {
       setError('Enter a component name.')
-      document.getElementById(`${id}-name`)?.focus()
+      requestAnimationFrame(() => document.getElementById(`${id}-name`)?.focus())
       return
     }
     setError('')
@@ -79,7 +80,9 @@ export default function ComponentForm({ component, description, mode = 'all', on
     setMissingAlt(undescribed)
     if (undescribed.length) {
       setAnnouncement('')
-      document.querySelector<HTMLElement>(`[data-image-alt="${undescribed[0]}"]`)?.focus()
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>(`[data-image-alt="${undescribed[0]}"]`)?.focus(),
+      )
       return
     }
     setSaving(true)
@@ -94,7 +97,7 @@ export default function ComponentForm({ component, description, mode = 'all', on
       setSaving(false)
       if (err instanceof DuplicateComponentNameError) {
         setError(`This project already has a component named "${values.name.trim()}". Choose another name.`)
-        document.getElementById(`${id}-name`)?.focus()
+        requestAnimationFrame(() => document.getElementById(`${id}-name`)?.focus())
         return
       }
       setSaveError(err instanceof Error ? err.message : 'Could not save. Please try again.')
@@ -130,6 +133,7 @@ export default function ComponentForm({ component, description, mode = 'all', on
         {announcement}
       </div>
       <form id={formId} onSubmit={(e) => void submit(e)} noValidate className="grid gap-4">
+        {(!screenshotsOnly || images.length > 0) && <RequiredNote />}
         {saveError && (
           <p
             role="alert"

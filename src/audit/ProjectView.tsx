@@ -156,7 +156,7 @@ export default function ProjectView({ project }: Props) {
             <label className="inline-flex items-center gap-2 self-center text-[0.8125rem]">
               <input
                 type="checkbox"
-                className="h-4 w-4 accent-forest-btn"
+                className="h-4 w-4 accent-forest"
                 checked={includeHidden}
                 onChange={(e) => setIncludeHidden(e.target.checked)}
               />
@@ -275,7 +275,7 @@ export default function ProjectView({ project }: Props) {
             </p>
           </div>
         ) : (
-          <div className={`${card} overflow-x-auto`}>
+          <div className={`${card} relative overflow-x-auto`}>
             <table className="w-full border-collapse text-[0.8125rem]">
               <caption className="sr-only">Pages in this project with issue counts</caption>
               <thead className="bg-cream text-left text-[0.6875rem] uppercase tracking-wide text-slate">
@@ -352,7 +352,7 @@ export default function ProjectView({ project }: Props) {
             </p>
           </div>
         ) : (
-          <div className={`${card} overflow-x-auto`}>
+          <div className={`${card} relative overflow-x-auto`}>
             <table className="w-full border-collapse text-[0.8125rem]">
               <caption className="sr-only">Components in this project with attached issue counts</caption>
               <thead className="bg-cream text-left text-[0.6875rem] uppercase tracking-wide text-slate">

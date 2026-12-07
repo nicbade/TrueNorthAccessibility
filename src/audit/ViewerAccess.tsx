@@ -25,12 +25,12 @@ export default function ViewerAccess({ project }: { project: Project }) {
     setNoAccess('')
     if (!EMAIL_RE.test(value)) {
       setFieldError('Enter an email address, like name@example.com.')
-      document.getElementById(`${id}-email`)?.focus()
+      requestAnimationFrame(() => document.getElementById(`${id}-email`)?.focus())
       return
     }
     if (list.some((v) => v.email.toLowerCase() === value.toLowerCase())) {
       setFieldError(`${value} already has access to this project.`)
-      document.getElementById(`${id}-email`)?.focus()
+      requestAnimationFrame(() => document.getElementById(`${id}-email`)?.focus())
       return
     }
     setFieldError('')
@@ -119,7 +119,7 @@ export default function ViewerAccess({ project }: { project: Project }) {
               aria-describedby={fieldError ? `${id}-error` : `${id}-hint`}
             />
             {fieldError ? (
-              <p id={`${id}-error`} className="m-0 mt-1 text-xs font-semibold text-danger-text">
+              <p id={`${id}-error`} role="alert" className="m-0 mt-1 text-xs font-semibold text-danger-text">
                 {fieldError}
               </p>
             ) : (
@@ -132,7 +132,7 @@ export default function ViewerAccess({ project }: { project: Project }) {
             <input
               id={`${id}-send`}
               type="checkbox"
-              className="h-4 w-4 accent-forest-btn"
+              className="h-4 w-4 accent-forest"
               checked={sendLink}
               onChange={(e) => setSendLink(e.target.checked)}
             />

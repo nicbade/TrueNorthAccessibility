@@ -173,15 +173,15 @@ export default function CommonIssuesView() {
           </p>
         </div>
       ) : (
-        <ul className='m-0 mt-4 grid list-none gap-3 p-0'>
+        <ul className='m-0 mt-4 grid grid-cols-[minmax(0,1fr)] list-none gap-3 p-0'>
           {shown.map((issue) => (
             <li
               key={issue.id}
               id={`common-issue-${issue.id}`}
-              className={`${card} p-4`}
+              className={`${card} min-w-0 break-words p-4`}
             >
               <div className='flex flex-wrap items-start justify-between gap-3'>
-                <div className='min-w-0 flex-1'>
+                <div className='min-w-0 flex-1 basis-56'>
                   <h2 className='m-0 text-base font-semibold leading-6 text-ink'>
                     {issue.description}
                   </h2>
