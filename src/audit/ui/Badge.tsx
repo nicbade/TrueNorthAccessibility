@@ -17,7 +17,7 @@ export default function Badge({ kind, value, srPrefix }: Props) {
           : NEUTRAL_BADGE
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold leading-4 ring-1 ring-inset ${tone}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[0.8125rem] font-semibold leading-4 ring-1 ring-inset ${tone}`}
     >
       {srPrefix && <span className="sr-only">{srPrefix}: </span>}
       {value}

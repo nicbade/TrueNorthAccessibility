@@ -226,7 +226,7 @@ export default function CommonIssueForm({
         {error && (
           <p
             role='alert'
-            className='m-0 rounded border border-danger-border bg-danger-bg px-3 py-2 text-[0.8125rem] font-semibold text-danger-text sm:col-span-2'
+            className='m-0 rounded border border-danger-border bg-danger-bg px-3 py-2 text-[0.9375rem] font-semibold text-danger-text sm:col-span-2'
           >
             {error}
           </p>
@@ -395,11 +395,11 @@ export default function CommonIssueForm({
         </div>
 
         <fieldset className='m-0 min-w-0 rounded-lg border border-divider p-4 sm:col-span-2'>
-          <legend className='px-1 text-[0.8125rem] font-semibold text-ink'>
+          <legend className='px-1 text-[0.9375rem] font-semibold text-ink'>
             Working examples and references
           </legend>
           {fields.examples.length === 0 && (
-            <p className='m-0 mb-3 text-[0.75rem] text-slate'>
+            <p className='m-0 mb-3 text-[0.875rem] text-slate'>
               No references added.
             </p>
           )}

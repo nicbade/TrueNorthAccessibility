@@ -24,7 +24,7 @@ function Thumb({ image, blob }: { image: IssueImage; blob?: Blob }) {
       {url ? (
         <img src={url} alt="" className="max-h-full max-w-full object-contain" />
       ) : (
-        <span className="text-xs text-slate">Loading…</span>
+        <span className="text-sm text-slate">Loading…</span>
       )}
     </div>
   )
@@ -101,7 +101,7 @@ export default function IssueImagesField({
 
   return (
     <fieldset className="m-0 min-w-0 rounded-lg border border-divider p-4 sm:col-span-2">
-      <legend className="px-1 text-[0.8125rem] font-semibold text-ink">{legend}</legend>
+      <legend className="px-1 text-[0.9375rem] font-semibold text-ink">{legend}</legend>
       <div
         onDragOver={(e) => {
           e.preventDefault()
@@ -138,7 +138,7 @@ export default function IssueImagesField({
         </p>
       </div>
       {error && (
-        <p role="alert" className="m-0 mt-2 text-xs font-semibold text-danger-text">
+        <p role="alert" className="m-0 mt-2 text-sm font-semibold text-danger-text">
           {error}
         </p>
       )}
@@ -179,7 +179,7 @@ export default function IssueImagesField({
                   {invalid && (
                     <p
                       id={`${id}-alt-error-${img.id}`}
-                      className="m-0 mt-1 text-[0.75rem] font-semibold text-danger-text"
+                      className="m-0 mt-1 text-[0.875rem] font-semibold text-danger-text"
                     >
                       Describe screenshot {i + 1}.
                     </p>

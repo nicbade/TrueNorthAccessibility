@@ -52,11 +52,11 @@ export default function Dialog({
       <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
         <div className="flex items-start justify-between gap-4 border-b border-divider px-6 py-4">
           <div>
-            <h2 id={titleId} className="m-0 font-serif text-xl">
+            <h2 id={titleId} className="m-0 font-serif text-2xl">
               {title}
             </h2>
             {description && (
-              <p id={descId} className="m-0 mt-1 text-[0.8125rem] leading-5 text-slate">
+              <p id={descId} className="m-0 mt-1 text-[0.9375rem] leading-5 text-slate">
                 {description}
               </p>
             )}

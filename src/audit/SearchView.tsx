@@ -77,7 +77,7 @@ export default function SearchView({ project, q, severity: rawSeverity, status: 
 
   const chips = (filter: IssueFilter, current: string) => (
     <div role="group" aria-labelledby={`chips-${filter}`} className="flex flex-wrap items-center gap-2">
-      <span id={`chips-${filter}`} className="mr-1 w-16 text-[0.8125rem] font-semibold">
+      <span id={`chips-${filter}`} className="mr-1 w-16 text-[0.9375rem] font-semibold">
         {filter === 'severity' ? 'Severity' : 'Status'}
       </span>
       {filterValues(filter).map((v) => {
@@ -95,7 +95,7 @@ export default function SearchView({ project, q, severity: rawSeverity, status: 
             type="button"
             aria-pressed={pressed}
             onClick={() => commit({ [filter]: pressed ? '' : v })}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[0.8125rem] font-semibold ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[0.9375rem] font-semibold ${
               pressed
                 ? 'border-forest-btn bg-forest-btn text-white'
                 : 'border-slate bg-surface text-ink hover:border-forest'
@@ -114,11 +114,11 @@ export default function SearchView({ project, q, severity: rawSeverity, status: 
 
   return (
     <>
-      <p className="m-0 text-[0.875rem] font-semibold text-slate">Search · {project.name}</p>
+      <p className="m-0 text-base font-semibold text-slate">Search · {project.name}</p>
       <h1 ref={headingRef} tabIndex={-1} className="m-0 mt-1 font-serif text-3xl">
         Search issues
       </h1>
-      <p className="m-0 mt-2 text-[0.9375rem]">
+      <p className="m-0 mt-2 text-[1.0625rem]">
         <a href={hrefFor.project(project.id)} className={link}>
           Back to the project dashboard
         </a>
@@ -137,7 +137,7 @@ export default function SearchView({ project, q, severity: rawSeverity, status: 
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <p role="status" className="m-0 text-[0.9375rem] font-semibold">
+        <p role="status" className="m-0 text-[1.0625rem] font-semibold">
           {summary}
         </p>
         {(severity || status) && (
@@ -151,22 +151,22 @@ export default function SearchView({ project, q, severity: rawSeverity, status: 
         )}
       </div>
       {isOwner && hiddenCount > 0 && (
-        <p className="m-0 mt-1 text-[0.8125rem] text-slate">
+        <p className="m-0 mt-1 text-[0.9375rem] text-slate">
           Includes {plural(hiddenCount, 'issue')} on hidden pages that clients can't see.
         </p>
       )}
 
       {!active ? (
         <div className={`${card} mt-4 p-8 text-center`}>
-          <p className="m-0 text-[0.9375rem]">
+          <p className="m-0 text-[1.0625rem]">
             Type a word or an issue number, or pick a severity or status, to find issues across all{' '}
             {plural(pages.length, 'page')} of this project.
           </p>
         </div>
       ) : results.length === 0 ? (
         <div className={`${card} mt-4 p-8 text-center`}>
-          <p className="m-0 text-[0.9375rem]">No issues found.</p>
-          <p className="m-0 mt-2 text-[0.875rem] text-slate">
+          <p className="m-0 text-[1.0625rem]">No issues found.</p>
+          <p className="m-0 mt-2 text-base text-slate">
             Check the spelling, try fewer or different words
             {severity || status ? ', or clear the filters' : ''}.
           </p>
@@ -182,7 +182,7 @@ export default function SearchView({ project, q, severity: rawSeverity, status: 
           return {
             terms: query.terms,
             context: context.length > 0 && (
-              <dl className="m-0 mt-1 grid gap-0.5 text-[0.8125rem]">
+              <dl className="m-0 mt-1 grid gap-0.5 text-[0.9375rem]">
                 {context.map((c) => (
                   <div key={c.label}>
                     <dt className="inline font-semibold">Matched in {c.label}: </dt>

@@ -115,7 +115,7 @@ export default function ProjectView({ project }: Props) {
           <h1 tabIndex={-1} className="m-0 font-serif text-3xl">
             {project.name}
           </h1>
-          <p className="m-0 mt-1 text-[0.875rem] text-slate">
+          <p className="m-0 mt-1 text-base text-slate">
             {[
               project.client,
               project.platform,
@@ -126,7 +126,7 @@ export default function ProjectView({ project }: Props) {
               .join(' · ')}
           </p>
           {project.url && (
-            <p className="m-0 mt-0.5 text-[0.8125rem]">
+            <p className="m-0 mt-0.5 text-[0.9375rem]">
               <a href={project.url} target="_blank" rel="noopener noreferrer" className={`break-all ${link}`}>
                 {project.url}
                 <span className="sr-only"> (opens in new tab)</span>
@@ -153,7 +153,7 @@ export default function ProjectView({ project }: Props) {
             {exporting ? 'Exporting…' : 'Export to Excel'}
           </button>
           {isOwner && hiddenPages.length > 0 && (
-            <label className="inline-flex items-center gap-2 self-center text-[0.8125rem]">
+            <label className="inline-flex items-center gap-2 self-center text-[0.9375rem]">
               <input
                 type="checkbox"
                 className="h-4 w-4 accent-forest"
@@ -188,11 +188,11 @@ export default function ProjectView({ project }: Props) {
       />
 
       <section aria-labelledby="metrics-heading" className="mt-8">
-        <h2 id="metrics-heading" className="m-0 mb-3 font-serif text-xl">
+        <h2 id="metrics-heading" className="m-0 mb-3 font-serif text-2xl">
           Metrics
         </h2>
         {isOwner && hiddenPages.length > 0 && (
-          <p className="m-0 -mt-1 mb-3 text-[0.8125rem] text-slate">
+          <p className="m-0 -mt-1 mb-3 text-[0.9375rem] text-slate">
             Includes {hiddenPages.length} hidden page{hiddenPages.length === 1 ? '' : 's'} that clients can't
             see. Clients' metrics leave them out.
           </p>
@@ -200,7 +200,7 @@ export default function ProjectView({ project }: Props) {
         <dl className="m-0 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {stats.map(([label, value, tone]) => (
             <div key={label} className={`${card} px-4 py-3`}>
-              <dt className="text-[0.75rem] font-semibold text-slate">{label}</dt>
+              <dt className="text-[0.875rem] font-semibold text-slate">{label}</dt>
               <dd className={`m-0 text-3xl font-semibold tabular-nums ${tone}`}>{value}</dd>
             </div>
           ))}
@@ -257,7 +257,7 @@ export default function ProjectView({ project }: Props) {
 
       <section aria-labelledby="pages-heading" className="mt-8">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 id="pages-heading" className="m-0 font-serif text-xl">
+          <h2 id="pages-heading" className="m-0 font-serif text-2xl">
             Pages
           </h2>
           {isOwner && (
@@ -268,7 +268,7 @@ export default function ProjectView({ project }: Props) {
         </div>
         {pages.length === 0 ? (
           <div className={`${card} p-8 text-center`}>
-            <p className="mx-auto my-0 text-[0.875rem] text-slate">
+            <p className="mx-auto my-0 text-base text-slate">
               {isOwner
                 ? 'No pages yet. Add each page or screen you audit to attach a screenshot and log issues against it.'
                 : 'No pages have been added to this project yet.'}
@@ -276,9 +276,9 @@ export default function ProjectView({ project }: Props) {
           </div>
         ) : (
           <div className={`${card} relative overflow-x-auto`}>
-            <table className="w-full border-collapse text-[0.8125rem]">
+            <table className="w-full border-collapse text-[0.9375rem]">
               <caption className="sr-only">Pages in this project with issue counts</caption>
-              <thead className="bg-cream text-left text-[0.6875rem] uppercase tracking-wide text-slate">
+              <thead className="bg-cream text-left text-[0.8125rem] uppercase tracking-wide text-slate">
                 <tr>
                   <th scope="col" className="px-4 py-2 font-semibold">
                     Page
@@ -313,7 +313,7 @@ export default function ProjectView({ project }: Props) {
                         </span>
                       )}
                       {page.url && (
-                        <span className="block break-all text-[0.75rem] text-slate">{page.url}</span>
+                        <span className="block break-all text-[0.875rem] text-slate">{page.url}</span>
                       )}
                     </th>
                     <td className="px-3 py-2.5 text-right font-semibold tabular-nums">{total}</td>
@@ -334,7 +334,7 @@ export default function ProjectView({ project }: Props) {
 
       <section aria-labelledby="components-heading" className="mt-8">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 id="components-heading" tabIndex={-1} className="m-0 font-serif text-xl">
+          <h2 id="components-heading" tabIndex={-1} className="m-0 font-serif text-2xl">
             Components
           </h2>
           {isOwner && (
@@ -345,7 +345,7 @@ export default function ProjectView({ project }: Props) {
         </div>
         {components.length === 0 ? (
           <div className={`${card} p-8 text-center`}>
-            <p className="mx-auto my-0 text-[0.875rem] text-slate">
+            <p className="mx-auto my-0 text-base text-slate">
               {isOwner
                 ? 'No components yet. Add the shared parts of the site (header, footer, cart drawer…) and attach issues to them to see every issue in one component together.'
                 : 'No components have been added to this project yet.'}
@@ -353,9 +353,9 @@ export default function ProjectView({ project }: Props) {
           </div>
         ) : (
           <div className={`${card} relative overflow-x-auto`}>
-            <table className="w-full border-collapse text-[0.8125rem]">
+            <table className="w-full border-collapse text-[0.9375rem]">
               <caption className="sr-only">Components in this project with attached issue counts</caption>
-              <thead className="bg-cream text-left text-[0.6875rem] uppercase tracking-wide text-slate">
+              <thead className="bg-cream text-left text-[0.8125rem] uppercase tracking-wide text-slate">
                 <tr>
                   <th scope="col" className="px-4 py-2 font-semibold">
                     Component
@@ -388,7 +388,7 @@ export default function ProjectView({ project }: Props) {
                           {c.name}
                         </a>
                         {c.description && (
-                          <span className="block max-w-xl text-[0.75rem] text-slate">{c.description}</span>
+                          <span className="block max-w-xl text-[0.875rem] text-slate">{c.description}</span>
                         )}
                       </th>
                       <td className="px-3 py-2.5 text-right font-semibold tabular-nums">{attached.length}</td>

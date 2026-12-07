@@ -91,11 +91,11 @@ export default function ScreenshotPanel({ page }: Props) {
     <section className={`${card} flex min-h-0 flex-col`} aria-labelledby={`${id}-title`}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-divider px-4 py-3">
         <div>
-          <h2 id={`${id}-title`} className="m-0 font-serif text-lg">
+          <h2 id={`${id}-title`} className="m-0 font-serif text-xl">
             Screenshot
           </h2>
           {meta && (
-            <p className="m-0 text-[0.75rem] leading-5 text-slate">
+            <p className="m-0 text-[0.875rem] leading-5 text-slate">
               {meta.name} · {meta.width}×{meta.height}px · {formatBytes(meta.size)}
             </p>
           )}
@@ -146,14 +146,14 @@ export default function ScreenshotPanel({ page }: Props) {
       {error && (
         <p
           role="alert"
-          className="m-0 border-b border-danger-border bg-danger-bg px-4 py-2 text-[0.8125rem] font-semibold text-danger-text"
+          className="m-0 border-b border-danger-border bg-danger-bg px-4 py-2 text-[0.9375rem] font-semibold text-danger-text"
         >
           {error}
         </p>
       )}
 
       {loading ? (
-        <p className="m-0 p-6 text-[0.875rem] text-slate">Loading screenshot…</p>
+        <p className="m-0 p-6 text-base text-slate">Loading screenshot…</p>
       ) : url ? (
         <div
           tabIndex={0}
@@ -168,7 +168,7 @@ export default function ScreenshotPanel({ page }: Props) {
           />
         </div>
       ) : !isOwner ? (
-        <p className="m-0 p-6 text-[0.875rem] text-slate">No screenshot has been uploaded for this page.</p>
+        <p className="m-0 p-6 text-base text-slate">No screenshot has been uploaded for this page.</p>
       ) : (
         <div
           onDragOver={(e) => {
@@ -193,8 +193,8 @@ export default function ScreenshotPanel({ page }: Props) {
             <circle cx="9" cy="9" r="2" stroke="currentColor" strokeWidth="1.5" />
             <path d="M21 15l-5-5L5 21" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
           </svg>
-          <p className="m-0 mt-3 text-[0.875rem] font-semibold text-ink">No screenshot yet</p>
-          <p className="m-0 mt-1 text-[0.8125rem] text-slate">
+          <p className="m-0 mt-3 text-base font-semibold text-ink">No screenshot yet</p>
+          <p className="m-0 mt-1 text-[0.9375rem] text-slate">
             Upload a full-page capture, or drag and drop an image here. It is stored privately in Supabase.
           </p>
         </div>

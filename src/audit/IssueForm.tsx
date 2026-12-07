@@ -178,13 +178,13 @@ export default function IssueForm({ issue, projectId, platform, pageName, onSubm
         {saveError && (
           <p
             role="alert"
-            className="m-0 rounded border border-danger-border bg-danger-bg px-3 py-2 text-[0.8125rem] font-semibold text-danger-text sm:col-span-2"
+            className="m-0 rounded border border-danger-border bg-danger-bg px-3 py-2 text-[0.9375rem] font-semibold text-danger-text sm:col-span-2"
           >
             {saveError}
           </p>
         )}
         {source && (
-          <p className="m-0 flex flex-wrap items-center gap-2 rounded-md bg-surface px-3 py-2 text-[0.75rem] text-ink sm:col-span-2">
+          <p className="m-0 flex flex-wrap items-center gap-2 rounded-md bg-surface px-3 py-2 text-[0.875rem] text-ink sm:col-span-2">
             <span>
               Based on common issue{' '}
               <strong>
@@ -225,7 +225,7 @@ export default function IssueForm({ issue, projectId, platform, pageName, onSubm
             <p
               id={`${id}-description-error`}
               role="alert"
-              className="m-0 mt-1 text-[0.75rem] font-semibold text-danger-text"
+              className="m-0 mt-1 text-[0.875rem] font-semibold text-danger-text"
             >
               {error}
             </p>
@@ -395,10 +395,10 @@ export default function IssueForm({ issue, projectId, platform, pageName, onSubm
             aria-describedby={`${id}-site-wide-hint`}
           />
           <div>
-            <label htmlFor={`${id}-site-wide`} className="text-[0.8125rem] font-semibold text-ink">
+            <label htmlFor={`${id}-site-wide`} className="text-[0.9375rem] font-semibold text-ink">
               Site-wide issue
             </label>
-            <p id={`${id}-site-wide-hint`} className="m-0 text-xs leading-5 text-slate">
+            <p id={`${id}-site-wide-hint`} className="m-0 text-sm leading-5 text-slate">
               Check this when the problem appears across the site (for example in the header, footer or a
               shared component), not just on {pageName}.
             </p>
@@ -413,11 +413,11 @@ export default function IssueForm({ issue, projectId, platform, pageName, onSubm
         />
 
         <fieldset className="m-0 min-w-0 rounded-lg border border-divider p-4 sm:col-span-2">
-          <legend className="px-1 text-[0.8125rem] font-semibold text-ink">
+          <legend className="px-1 text-[0.9375rem] font-semibold text-ink">
             Working examples and references
           </legend>
           {values.examples.length === 0 && (
-            <p className="m-0 mb-3 text-[0.75rem] text-slate">No references added.</p>
+            <p className="m-0 mb-3 text-[0.875rem] text-slate">No references added.</p>
           )}
           <ul className="m-0 grid list-none gap-3 p-0">
             {values.examples.map((ex, i) => (

@@ -149,12 +149,12 @@ export default function CommonIssueSearch({ defaultPlatform, onSelect }: Props) 
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => choose(issue)}
                 onMouseMove={() => active !== i && setActive(i)}
-                className={`cursor-pointer rounded-md px-3 py-2 text-[0.8125rem] leading-5 ${
+                className={`cursor-pointer rounded-md px-3 py-2 text-[0.9375rem] leading-5 ${
                   i === active ? 'bg-surface outline-2 outline-forest' : ''
                 }`}
               >
                 <span className="block text-ink">{highlight(issue.description, terms)}</span>
-                <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[0.6875rem] text-slate">
+                <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-slate">
                   <span className="font-semibold">
                     {issue.platform} #{issue.number}
                   </span>

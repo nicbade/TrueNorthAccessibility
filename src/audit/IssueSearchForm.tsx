@@ -30,7 +30,7 @@ export default function IssueSearchForm({
         onSubmit()
       }}
     >
-      <label htmlFor={`${id}-q`} className="block text-[0.875rem] font-semibold">
+      <label htmlFor={`${id}-q`} className="block text-base font-semibold">
         Search issues
       </label>
       <div className="mt-1 flex max-w-2xl gap-2">
@@ -49,7 +49,7 @@ export default function IssueSearchForm({
           Search
         </button>
       </div>
-      <p id={`${id}-hint`} className="m-0 mt-1 text-[0.75rem] text-slate">
+      <p id={`${id}-hint`} className="m-0 mt-1 text-[0.875rem] text-slate">
         Searches every page by issue number (#12), description, expected behavior, how to fix, notes,
         location, component, category and WCAG criterion.
       </p>

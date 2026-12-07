@@ -26,7 +26,7 @@ function ContinueSignIn() {
     <div className="mx-auto max-w-md">
       <h1 className="m-0 font-serif text-3xl">Finish signing in</h1>
       <div className={`${card} mt-6 p-6`}>
-        <p className="m-0 text-sm">Press the button to sign in to Audit Hub in this browser.</p>
+        <p className="m-0 text-base">Press the button to sign in to Audit Hub in this browser.</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <button
             ref={buttonRef}
@@ -138,7 +138,7 @@ function SignInForm() {
       <h1 tabIndex={-1} className="m-0 font-serif text-3xl">
         Sign in to Audit Hub
       </h1>
-      <p className="m-0 mt-2 text-[0.875rem] text-slate">
+      <p className="m-0 mt-2 text-base text-slate">
         Audit Hub is invitation only. Sign in with the email address you were invited with.
       </p>
 
@@ -146,8 +146,8 @@ function SignInForm() {
         {sentTo ? (
           <div>
             <div role="status" aria-live="polite">
-              <h2 className="m-0 font-serif text-xl">Check your email</h2>
-              <p className="m-0 mt-2 text-sm">
+              <h2 className="m-0 font-serif text-2xl">Check your email</h2>
+              <p className="m-0 mt-2 text-base">
                 If <strong className="break-all">{sentTo}</strong> has been invited to Audit Hub, we sent it a
                 sign-in link and a 6-digit code. Open the link, or type the code here.
               </p>
@@ -174,7 +174,7 @@ function SignInForm() {
                   <p
                     id={`${id}-code-error`}
                     role="alert"
-                    className="m-0 mt-1 text-xs font-semibold text-danger-text"
+                    className="m-0 mt-1 text-sm font-semibold text-danger-text"
                   >
                     {codeError}
                   </p>
@@ -184,7 +184,7 @@ function SignInForm() {
                 {codeBusy ? 'Signing in…' : 'Sign in with code'}
               </button>
             </form>
-            <p className="m-0 mt-4 text-[0.8125rem] text-slate">
+            <p className="m-0 mt-4 text-[0.9375rem] text-slate">
               Nothing after a few minutes? Check your spam folder, or ask the person who invited you to
               confirm the address they used.
             </p>
@@ -204,7 +204,7 @@ function SignInForm() {
         ) : (
           <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-4">
             {linkError && !error && (
-              <p role="alert" className="m-0 text-sm font-semibold text-danger-text">
+              <p role="alert" className="m-0 text-base font-semibold text-danger-text">
                 {linkError}
               </p>
             )}
@@ -224,7 +224,7 @@ function SignInForm() {
                 aria-describedby={emailError ? `${id}-email-error` : undefined}
               />
               {emailError && (
-                <p id={`${id}-email-error`} role="alert" className="m-0 mt-1 text-xs font-semibold text-danger-text">
+                <p id={`${id}-email-error`} role="alert" className="m-0 mt-1 text-sm font-semibold text-danger-text">
                   {emailError}
                 </p>
               )}
@@ -249,7 +249,7 @@ function SignInForm() {
                   <p
                     id={`${id}-password-error`}
                     role="alert"
-                    className="m-0 mt-1 text-xs font-semibold text-danger-text"
+                    className="m-0 mt-1 text-sm font-semibold text-danger-text"
                   >
                     {passwordError}
                   </p>
@@ -257,7 +257,7 @@ function SignInForm() {
               </div>
             )}
             {error && (
-              <p role="alert" className="m-0 text-sm font-semibold text-danger-text">
+              <p role="alert" className="m-0 text-base font-semibold text-danger-text">
                 {error}
               </p>
             )}
@@ -269,7 +269,7 @@ function SignInForm() {
             )}
             <button
               type="button"
-              className="cursor-pointer justify-self-start rounded text-sm font-medium text-forest underline underline-offset-2"
+              className="cursor-pointer justify-self-start rounded text-base font-medium text-forest underline underline-offset-2"
               onClick={() => {
                 setMode(mode === 'link' ? 'password' : 'link')
                 setError('')

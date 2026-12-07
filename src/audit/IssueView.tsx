@@ -20,8 +20,8 @@ const formatDate = (iso: string) =>
 function Field({ term, children }: { term: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[0.75rem] font-semibold uppercase tracking-wide text-slate">{term}</dt>
-      <dd className="m-0 mt-1 break-words text-[0.9375rem]">{children}</dd>
+      <dt className="text-[0.875rem] font-semibold uppercase tracking-wide text-slate">{term}</dt>
+      <dd className="m-0 mt-1 break-words text-[1.0625rem]">{children}</dd>
     </div>
   )
 }
@@ -30,8 +30,8 @@ function TextSection({ title, text }: { title: string; text: string }) {
   if (!text.trim()) return null
   return (
     <section className="mt-8">
-      <h2 className="m-0 font-serif text-xl">{title}</h2>
-      <p className="m-0 mt-2 max-w-4xl whitespace-pre-line text-base leading-7">{text}</p>
+      <h2 className="m-0 font-serif text-2xl">{title}</h2>
+      <p className="m-0 mt-2 max-w-4xl whitespace-pre-line text-lg leading-7">{text}</p>
     </section>
   )
 }
@@ -80,11 +80,11 @@ export default function IssueView({ project, page, issue }: Props) {
         aria-label="Issue navigation"
         className="flex flex-wrap items-center justify-between gap-3 border-b border-divider pb-4"
       >
-        <a href={pageHref} className={`${link} text-[0.875rem] font-semibold`}>
+        <a href={pageHref} className={`${link} text-base font-semibold`}>
           <span aria-hidden="true">← </span>Back to {page.name}
         </a>
         <div className="flex flex-wrap items-center gap-2">
-          <p className="m-0 mr-1 text-[0.8125rem] text-slate">
+          <p className="m-0 mr-1 text-[0.9375rem] text-slate">
             Issue {position + 1} of {siblings.length} on this page
           </p>
           {prev ? (
@@ -113,7 +113,7 @@ export default function IssueView({ project, page, issue }: Props) {
       </nav>
 
       <header className="mt-6">
-        <p className="m-0 text-[0.875rem] font-semibold text-slate">
+        <p className="m-0 text-base font-semibold text-slate">
           Issue #{issue.number} · {page.name}
         </p>
         <h1 id={`${id}-title`} tabIndex={-1} className="m-0 mt-1 max-w-5xl font-serif text-3xl leading-tight">
@@ -177,10 +177,10 @@ export default function IssueView({ project, page, issue }: Props) {
       </div>
 
       <section aria-labelledby={`${id}-location`} className={`${card} mt-5 p-4`}>
-        <h2 id={`${id}-location`} className="m-0 text-[0.8125rem] font-semibold text-ink">
+        <h2 id={`${id}-location`} className="m-0 text-[0.9375rem] font-semibold text-ink">
           Location
         </h2>
-        <p className="m-0 mt-1 whitespace-pre-line break-words text-[0.9375rem]">{issue.location || 'Not set'}</p>
+        <p className="m-0 mt-1 whitespace-pre-line break-words text-[1.0625rem]">{issue.location || 'Not set'}</p>
       </section>
 
       <section aria-labelledby={`${id}-details`} className={`${card} mt-5 p-5`}>
@@ -202,8 +202,8 @@ export default function IssueView({ project, page, issue }: Props) {
             )}
           </Field>
           <div className="min-w-0 sm:col-span-2">
-            <dt className="text-[0.75rem] font-semibold uppercase tracking-wide text-slate">WCAG criteria</dt>
-            <dd className="m-0 mt-1 text-[0.9375rem]">
+            <dt className="text-[0.875rem] font-semibold uppercase tracking-wide text-slate">WCAG criteria</dt>
+            <dd className="m-0 mt-1 text-[1.0625rem]">
               {issue.wcag.length ? (
                 <ul className="m-0 list-none p-0">
                   {issue.wcag.map((w) => {
@@ -231,8 +231,8 @@ export default function IssueView({ project, page, issue }: Props) {
 
       {issue.examples.some((ex) => ex.url) && (
         <section className="mt-8">
-          <h2 className="m-0 font-serif text-xl">Working examples and references</h2>
-          <ul className="m-0 mt-2 grid gap-1 pl-5 text-base">
+          <h2 className="m-0 font-serif text-2xl">Working examples and references</h2>
+          <ul className="m-0 mt-2 grid gap-1 pl-5 text-lg">
             {issue.examples
               .filter((ex) => ex.url)
               .map((ex, i) => (
@@ -241,7 +241,7 @@ export default function IssueView({ project, page, issue }: Props) {
                     {ex.label || ex.url}
                     <span className="sr-only"> (opens in new tab)</span>
                   </a>
-                  <span className="text-[0.8125rem] text-slate"> · {ex.kind}</span>
+                  <span className="text-[0.9375rem] text-slate"> · {ex.kind}</span>
                 </li>
               ))}
           </ul>
@@ -249,16 +249,16 @@ export default function IssueView({ project, page, issue }: Props) {
       )}
 
       <section aria-labelledby={`${id}-shots`} className="mt-8">
-        <h2 id={`${id}-shots`} className="m-0 font-serif text-xl">
+        <h2 id={`${id}-shots`} className="m-0 font-serif text-2xl">
           Screenshots <span className="text-slate">({issue.images.length})</span>
         </h2>
         {issue.images.length ? (
           <>
-            <p className="m-0 mb-3 mt-1 text-[0.8125rem] text-slate">Select a screenshot to enlarge it.</p>
+            <p className="m-0 mb-3 mt-1 text-[0.9375rem] text-slate">Select a screenshot to enlarge it.</p>
             <IssueImageGallery issue={issue} large />
           </>
         ) : (
-          <p className="m-0 mt-2 text-[0.875rem] text-slate">No screenshots for this issue.</p>
+          <p className="m-0 mt-2 text-base text-slate">No screenshots for this issue.</p>
         )}
       </section>
 
@@ -378,7 +378,7 @@ function CopyToPageDialog({
           ))}
         </select>
         {error ? (
-          <p id={`${id}-error`} role="alert" className="m-0 mt-1 text-xs font-semibold text-danger-text">
+          <p id={`${id}-error`} role="alert" className="m-0 mt-1 text-sm font-semibold text-danger-text">
             {error}
           </p>
         ) : (

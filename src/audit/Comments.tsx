@@ -78,7 +78,7 @@ export default function Comments({ page, issue, expanded = false }: Props) {
             return (
               <li key={c.id} className="rounded-md border border-divider bg-cream px-3 py-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="m-0 text-[0.75rem] text-slate">
+                  <p className="m-0 text-[0.875rem] text-slate">
                     <span className="break-all font-semibold text-ink">{mine ? 'You' : c.authorEmail}</span>
                     {' · '}
                     <time dateTime={c.createdAt}>{formatTime(c.createdAt)}</time>
@@ -86,14 +86,14 @@ export default function Comments({ page, issue, expanded = false }: Props) {
                   {(data.isOwner || mine) && (
                     <button
                       type="button"
-                      className={button('ghost', 'px-2 py-0.5 text-[0.75rem] text-danger-text')}
+                      className={button('ghost', 'px-2 py-0.5 text-[0.875rem] text-danger-text')}
                       onClick={() => void remove(c.id, author)}
                     >
                       Delete<span className="sr-only"> comment by {author}</span>
                     </button>
                   )}
                 </div>
-                <p className="m-0 mt-1 whitespace-pre-line break-words text-[0.8125rem]">{c.body}</p>
+                <p className="m-0 mt-1 whitespace-pre-line break-words text-[0.9375rem]">{c.body}</p>
               </li>
             )
           })}
@@ -115,7 +115,7 @@ export default function Comments({ page, issue, expanded = false }: Props) {
           aria-describedby={error ? `${id}-error` : undefined}
         />
         {error && (
-          <p id={`${id}-error`} className="m-0 mt-1 text-xs font-semibold text-danger-text">
+          <p id={`${id}-error`} className="m-0 mt-1 text-sm font-semibold text-danger-text">
             {error}
           </p>
         )}
@@ -134,17 +134,17 @@ export default function Comments({ page, issue, expanded = false }: Props) {
   if (issue && expanded) {
     return (
       <section aria-labelledby={`${id}-heading`} className="mt-8">
-        <h2 id={`${id}-heading`} className="m-0 font-serif text-xl">
+        <h2 id={`${id}-heading`} className="m-0 font-serif text-2xl">
           Comments <span className="text-slate">({comments.length})</span>
         </h2>
-        <div className="max-w-3xl text-[0.875rem]">{thread}</div>
+        <div className="max-w-3xl text-base">{thread}</div>
       </section>
     )
   }
 
   if (issue) {
     return (
-      <details className="mt-2 text-[0.8125rem]">
+      <details className="mt-2 text-[0.9375rem]">
         <summary className="cursor-pointer font-semibold text-forest">
           Comments ({comments.length})<span className="sr-only"> on issue #{issue.number}</span>
         </summary>
@@ -155,10 +155,10 @@ export default function Comments({ page, issue, expanded = false }: Props) {
 
   return (
     <section aria-labelledby={`${id}-heading`} className="mt-8">
-      <h2 id={`${id}-heading`} className="m-0 font-serif text-xl">
+      <h2 id={`${id}-heading`} className="m-0 font-serif text-2xl">
         Comments on this page <span className="text-slate">({comments.length})</span>
       </h2>
-      <p className="m-0 mt-1 text-[0.8125rem] text-slate">
+      <p className="m-0 mt-1 text-[0.9375rem] text-slate">
         General feedback about the page. To discuss a specific issue, use the comments on that issue.
       </p>
       <div className="max-w-2xl">{thread}</div>

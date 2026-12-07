@@ -118,16 +118,16 @@ export default function PageView({ project, page }: Props) {
             {page.name}
           </h1>
           {page.url && (
-            <p className="m-0 mt-1 text-[0.8125rem]">
+            <p className="m-0 mt-1 text-[0.9375rem]">
               <a href={page.url} target="_blank" rel="noopener noreferrer" className={`break-all ${link}`}>
                 {page.url}
                 <span className="sr-only"> (opens in new tab)</span>
               </a>
             </p>
           )}
-          {page.notes && <p className="m-0 mt-1 text-[0.8125rem] text-slate">{page.notes}</p>}
+          {page.notes && <p className="m-0 mt-1 text-[0.9375rem] text-slate">{page.notes}</p>}
           {isOwner && page.hidden && (
-            <p className="m-0 mt-2 inline-flex items-center gap-2 rounded-md border border-slate bg-surface px-2.5 py-1 text-[0.8125rem]">
+            <p className="m-0 mt-2 inline-flex items-center gap-2 rounded-md border border-slate bg-surface px-2.5 py-1 text-[0.9375rem]">
               <Badge kind="neutral" value="Hidden" />
               Clients can't see this page, its issues or its screenshots.
             </p>
@@ -161,7 +161,7 @@ export default function PageView({ project, page }: Props) {
 
         <section aria-labelledby={`${id}-issues`} className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id={`${id}-issues`} className="m-0 font-serif text-xl">
+            <h2 id={`${id}-issues`} className="m-0 font-serif text-2xl">
               Issues <span className="text-slate">({issues.length})</span>
             </h2>
             {isOwner && (
@@ -236,7 +236,7 @@ export default function PageView({ project, page }: Props) {
 
           {issues.length === 0 ? (
             <div className={`${card} mt-3 p-8 text-center`}>
-              <p className="mx-auto my-0 text-[0.875rem] text-slate">
+              <p className="mx-auto my-0 text-base text-slate">
                 {isOwner ? (
                   <>
                     No issues logged for this page. Use <strong>Add issue</strong> and search the common
@@ -249,7 +249,7 @@ export default function PageView({ project, page }: Props) {
             </div>
           ) : (
             <>
-              <p className="m-0 mt-3 text-[0.75rem] text-slate" aria-live="polite">
+              <p className="m-0 mt-3 text-[0.875rem] text-slate" aria-live="polite">
                 Showing {visible.length} of {issues.length}
               </p>
               <ol className="m-0 mt-2 grid list-none gap-3 p-0">

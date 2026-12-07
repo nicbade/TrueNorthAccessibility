@@ -42,12 +42,12 @@ export default function ComponentView({ project, component }: Props) {
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="m-0 text-[0.875rem] font-semibold text-slate">Component · {project.name}</p>
+          <p className="m-0 text-base font-semibold text-slate">Component · {project.name}</p>
           <h1 ref={headingRef} tabIndex={-1} className="m-0 mt-1 font-serif text-3xl">
             {component.name}
           </h1>
           {component.description && (
-            <p className="m-0 mt-2 max-w-3xl whitespace-pre-line text-[0.9375rem]">{component.description}</p>
+            <p className="m-0 mt-2 max-w-3xl whitespace-pre-line text-[1.0625rem]">{component.description}</p>
           )}
         </div>
         {isOwner && (
@@ -65,7 +65,7 @@ export default function ComponentView({ project, component }: Props) {
         {status}
       </div>
 
-      <p className="m-0 mt-3 text-[0.9375rem]">
+      <p className="m-0 mt-3 text-[1.0625rem]">
         {attached.length === 0
           ? 'No attached issues.'
           : `${plural(attached.length, 'attached issue')} on ${plural(groups.length, 'page')}, ${open} open.`}{' '}
@@ -74,16 +74,16 @@ export default function ComponentView({ project, component }: Props) {
         </a>
       </p>
       {isOwner && hiddenCount > 0 && (
-        <p className="m-0 mt-2 text-[0.8125rem] text-slate">
+        <p className="m-0 mt-2 text-[0.9375rem] text-slate">
           Includes {plural(hiddenCount, 'issue')} on hidden pages that clients can't see.
         </p>
       )}
 
       <section aria-labelledby="component-shots-heading" className="mt-8">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-divider pb-2">
-          <h2 id="component-shots-heading" className="m-0 font-serif text-xl">
+          <h2 id="component-shots-heading" className="m-0 font-serif text-2xl">
             Screenshots{' '}
-            <span className="font-sans text-[0.875rem] text-slate">({component.images.length})</span>
+            <span className="font-sans text-base text-slate">({component.images.length})</span>
           </h2>
           {isOwner && (
             <button type="button" className={button('secondary')} onClick={() => setEditing('screenshots')}>
@@ -106,7 +106,7 @@ export default function ComponentView({ project, component }: Props) {
             className="md:grid-cols-2"
           />
         ) : (
-          <p className="m-0 text-[0.875rem] text-slate">
+          <p className="m-0 text-base text-slate">
             {isOwner
               ? 'No screenshots yet. Add screenshots so clients can see which part of the site this is.'
               : 'No screenshots of this component yet.'}
@@ -116,9 +116,9 @@ export default function ComponentView({ project, component }: Props) {
 
       {attached.length === 0 && (
         <div className={`${card} mt-6 p-8 text-center`}>
-          <p className="m-0 text-[0.9375rem]">No issues are attached to this component yet.</p>
+          <p className="m-0 text-[1.0625rem]">No issues are attached to this component yet.</p>
           {isOwner && (
-            <p className="m-0 mt-2 text-[0.875rem] text-slate">
+            <p className="m-0 mt-2 text-base text-slate">
               To attach an issue, choose "{component.name}" in the Component field when you add or edit it.
             </p>
           )}
