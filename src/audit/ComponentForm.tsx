@@ -114,10 +114,15 @@ export default function ComponentForm({ component, description, mode = 'all', on
       onPaste={(e) => void onPaste(e)}
       footer={
         <>
-          <button type="button" className={button('secondary')} onClick={onClose}>
+          <button type="button" className={button('ghost', 'w-full sm:w-auto')} onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" form={formId} className={button('primary')} disabled={saving}>
+          <button
+            type="submit"
+            form={formId}
+            className={button('primary', 'w-full font-semibold sm:w-auto')}
+            disabled={saving}
+          >
             {saving
               ? 'Saving…'
               : screenshotsOnly
@@ -132,7 +137,12 @@ export default function ComponentForm({ component, description, mode = 'all', on
       <div role="status" aria-live="polite" className="sr-only">
         {announcement}
       </div>
-      <form id={formId} onSubmit={(e) => void submit(e)} noValidate className="grid gap-4">
+      <form
+        id={formId}
+        onSubmit={(e) => void submit(e)}
+        noValidate
+        className="flex flex-col gap-5"
+      >
         {(!screenshotsOnly || images.length > 0) && <RequiredNote />}
         {saveError && (
           <p
@@ -142,65 +152,74 @@ export default function ComponentForm({ component, description, mode = 'all', on
             {saveError}
           </p>
         )}
-        <div hidden={!!screenshotsOnly}>
-          <label htmlFor={`${id}-name`} className={label}>
-            Component name{' '}
-            <span aria-hidden="true" className="text-danger-text">
-              *
-            </span>
-          </label>
-          <input
-            id={`${id}-name`}
-            data-autofocus
-            className={input}
-            placeholder="e.g. Site header, Cart drawer, Date picker"
-            maxLength={200}
-            value={values.name}
-            onChange={(e) => {
-              setValues((v) => ({ ...v, name: e.target.value }))
-              if (error) setError('')
-            }}
-            required
-            aria-required="true"
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? `${id}-name-error` : undefined}
-          />
-          {error && (
-            <p
-              id={`${id}-name-error`}
-              role="alert"
-              className="m-0 mt-1 text-[0.875rem] font-semibold text-danger-text"
-            >
-              {error}
+        <fieldset
+          hidden={!!screenshotsOnly}
+          className="m-0 grid min-w-0 gap-4 rounded-lg border border-divider p-4"
+        >
+          <legend className="px-1 text-[0.9375rem] font-semibold text-ink">Component details</legend>
+          <div>
+            <label htmlFor={`${id}-name`} className={label}>
+              Component name{' '}
+              <span aria-hidden="true" className="text-danger-text">
+                *
+              </span>
+            </label>
+            <input
+              id={`${id}-name`}
+              data-autofocus
+              className={input}
+              placeholder="e.g. Site header, Cart drawer, Date picker"
+              maxLength={200}
+              value={values.name}
+              onChange={(e) => {
+                setValues((v) => ({ ...v, name: e.target.value }))
+                if (error) setError('')
+              }}
+              required
+              aria-required="true"
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? `${id}-name-error` : undefined}
+            />
+            {error && (
+              <p
+                id={`${id}-name-error`}
+                role="alert"
+                className="m-0 mt-1 text-[0.875rem] font-semibold text-danger-text"
+              >
+                {error}
+              </p>
+            )}
+          </div>
+          <div>
+            <label htmlFor={`${id}-description`} className={label}>
+              Description
+            </label>
+            <textarea
+              id={`${id}-description`}
+              rows={3}
+              className={input}
+              value={values.description}
+              onChange={(e) => setValues((v) => ({ ...v, description: e.target.value }))}
+              aria-describedby={`${id}-description-hint`}
+            />
+            <p id={`${id}-description-hint`} className={`m-0 ${hint}`}>
+              Optional. Where the component appears and what it contains, so clients can recognise it.
             </p>
-          )}
-        </div>
-        <div hidden={!!screenshotsOnly}>
-          <label htmlFor={`${id}-description`} className={label}>
-            Description
-          </label>
-          <textarea
-            id={`${id}-description`}
-            rows={3}
-            className={input}
-            value={values.description}
-            onChange={(e) => setValues((v) => ({ ...v, description: e.target.value }))}
-            aria-describedby={`${id}-description-hint`}
+          </div>
+        </fieldset>
+        {/* IssueImagesField spans two grid columns; the wrapper keeps that from adding a column here. */}
+        <div className="min-w-0">
+          <IssueImagesField
+            images={images}
+            pending={pending}
+            onChange={changeImages}
+            onAnnounce={setAnnouncement}
+            legend="Component screenshots"
+            saveWith="the component"
+            altRequired
+            invalidIds={missingAlt}
           />
-          <p id={`${id}-description-hint`} className={`m-0 ${hint}`}>
-            Optional. Where the component appears and what it contains, so clients can recognise it.
-          </p>
         </div>
-        <IssueImagesField
-          images={images}
-          pending={pending}
-          onChange={changeImages}
-          onAnnounce={setAnnouncement}
-          legend="Component screenshots"
-          saveWith="the component"
-          altRequired
-          invalidIds={missingAlt}
-        />
       </form>
     </Dialog>
   )
