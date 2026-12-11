@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Logo from '../components/Logo'
 import ThemeToggle, { type Theme } from '../components/ThemeToggle'
 import CommonIssuesView from './CommonIssuesView'
@@ -17,6 +17,11 @@ import { supabaseConfigured } from './supabase'
 import { button, link } from './ui/styles'
 
 type Props = { theme: Theme; onToggleTheme: () => void }
+
+/** Below this width (Tailwind `sm`) the header always uses the menu; logo and title sizes change only here. */
+const SMALL_SCREEN = 640
+/** Gap between the brand and the header links in the one-row layout (`gap-x-6`). */
+const HEADER_GAP = 24
 
 function setHeadTag(selector: string, tag: 'meta' | 'link', attrs: Record<string, string>) {
   let el = document.head.querySelector(selector)
@@ -41,7 +46,12 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
   const lastFilter = useRef<string | null>(null)
   const lastComponentId = useRef<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [compact, setCompact] = useState(true)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const menuPanelRef = useRef<HTMLDivElement>(null)
+  const headerRowRef = useRef<HTMLDivElement>(null)
+  const brandRef = useRef<HTMLDivElement>(null)
+  const headerLinksRef = useRef<HTMLDivElement>(null)
 
   const project =
     route.view !== 'projects' && route.view !== 'common-issues'
@@ -158,12 +168,54 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
 
   useEffect(() => setMenuOpen(false), [hash])
 
-  const closeMenuOnEscape = (e: KeyboardEvent) => {
-    if (e.key !== 'Escape' || !menuOpen) return
-    e.preventDefault()
+  useLayoutEffect(() => {
+    const row = headerRowRef.current
+    const brand = brandRef.current
+    const links = headerLinksRef.current
+    if (!row || !brand || !links) return
+    const measure = () => {
+      const style = getComputedStyle(row)
+      const available = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      const needed = brand.getBoundingClientRect().width + HEADER_GAP + links.getBoundingClientRect().width
+      setCompact(window.innerWidth < SMALL_SCREEN || needed > available)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    for (const el of [row, brand, links]) observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!compact) setMenuOpen(false)
+  }, [compact])
+
+  const closeMenu = () => {
     setMenuOpen(false)
     menuButtonRef.current?.focus()
   }
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      setMenuOpen(false)
+      menuButtonRef.current?.focus()
+    }
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as Element
+      if (menuPanelRef.current?.contains(target) || menuButtonRef.current?.contains(target)) return
+      setMenuOpen(false)
+      // A click on another control keeps focus there; anywhere else returns it to the menu button.
+      if (!target.closest('a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')) menuButtonRef.current?.focus()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('click', onClick)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('click', onClick)
+    }
+  }, [menuOpen])
   const showCommonIssues = ready && data.isOwner
   const onCommonIssues = route.view === 'common-issues'
   const viewOnlyBadge = data.status === 'ready' && !data.isOwner && (
@@ -211,21 +263,35 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
       >
         Skip to main content
       </a>
-      {/* Static below lg so the header never covers focus at 400% zoom (a 320px-wide viewport). */}
-      <header className="relative z-30 border-b border-divider bg-cream lg:sticky lg:top-0">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-x-3 px-6 py-3 lg:flex-wrap lg:gap-x-6 lg:gap-y-2">
-          <div className="flex min-w-0 items-center gap-3 lg:gap-4">
-            <a href="/" className="shrink-0 rounded [&_svg]:h-auto [&_svg]:w-[104px] lg:[&_svg]:w-[150px]">
+      {/* Collapsed whenever the full row would wrap. Static while collapsed, so it never covers focus at 400% zoom. */}
+      <header
+        className={`z-30 border-b border-divider bg-cream ${compact ? 'relative' : 'sticky top-0'}`}
+      >
+        <div
+          ref={headerRowRef}
+          className={`relative mx-auto flex max-w-7xl items-center justify-between px-6 py-3 ${
+            compact ? 'gap-x-3' : 'gap-x-6'
+          }`}
+        >
+          <div ref={brandRef} className="flex shrink-0 items-center gap-3 sm:gap-4">
+            <a href="/" className="shrink-0 rounded [&_svg]:h-auto [&_svg]:w-[104px] sm:[&_svg]:w-[150px]">
               <Logo compact dark={theme === 'dark'} />
               <span className="sr-only">TrueNorth Accessibility, Home</span>
             </a>
-            <p className="m-0 border-l border-divider pl-3 font-serif text-xl leading-tight whitespace-nowrap lg:pl-4 lg:text-2xl">
+            <p className="m-0 border-l border-divider pl-3 font-serif text-xl leading-tight whitespace-nowrap sm:pl-4 sm:text-2xl">
               <a href={hrefFor.projects()} className="text-ink hover:text-forest rounded">
                 Audit Hub
               </a>
             </p>
           </div>
-          <div className="hidden flex-wrap items-center gap-4 lg:flex">
+          {/* Always rendered so its one-row width can be measured; while collapsed it is invisible, out of the
+              tab order, and parked off the left edge where it can't cause sideways scrolling. */}
+          <div
+            ref={headerLinksRef}
+            className={`flex w-max shrink-0 items-center gap-4 ${
+              compact ? 'pointer-events-none invisible absolute top-0 right-full' : ''
+            }`}
+          >
             <a href="/" className="text-base font-medium whitespace-nowrap text-slate hover:text-ink rounded">
               Back to site
             </a>
@@ -242,41 +308,42 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
               </a>
             )}
             {auth.status === 'signed-in' && (
-              <div className="flex flex-wrap items-center gap-3 border-l border-divider pl-4">
-                <p className="m-0 text-[0.9375rem] text-slate">
+              <div className="flex items-center gap-3 border-l border-divider pl-4">
+                <p className="m-0 text-[0.9375rem] whitespace-nowrap text-slate">
                   <span className="sr-only">Signed in as </span>
-                  <span className="break-all text-ink">{email}</span>
+                  <span className="text-ink">{email}</span>
                   {viewOnlyBadge}
                 </p>
                 {signOutButton}
               </div>
             )}
           </div>
-          <button
-            ref={menuButtonRef}
-            type="button"
-            aria-expanded={menuOpen}
-            aria-controls="hub-menu"
-            onClick={() => setMenuOpen((open) => !open)}
-            onKeyDown={closeMenuOnEscape}
-            className="-mr-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-ink hover:text-forest lg:hidden"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-              <path
-                d={menuOpen ? 'M18 6L6 18M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'}
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-            <span className="sr-only">Menu</span>
-          </button>
+          {compact && (
+            <button
+              ref={menuButtonRef}
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls="hub-menu"
+              onClick={() => setMenuOpen((open) => !open)}
+              className="-mr-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-ink hover:text-forest"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                <path
+                  d={menuOpen ? 'M18 6L6 18M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'}
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="sr-only">{menuOpen ? 'Close menu' : 'Menu'}</span>
+            </button>
+          )}
         </div>
         <div
+          ref={menuPanelRef}
           id="hub-menu"
-          hidden={!menuOpen}
-          onKeyDown={closeMenuOnEscape}
-          className="mb-2 border-y border-divider px-6 py-4 lg:hidden"
+          hidden={!compact || !menuOpen}
+          className="mb-2 border-y border-divider px-6 py-4"
         >
           <ul className="m-0 flex list-none flex-col items-start gap-3 p-0">
             <li>
@@ -308,6 +375,14 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
               {signOutButton}
             </div>
           )}
+          <div className="mt-4 border-t border-divider pt-4">
+            <button type="button" className={button('ghost', '-ml-2 px-2')} onClick={closeMenu}>
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+                <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              Close menu
+            </button>
+          </div>
         </div>
         {ready && crumbs.length > 1 && (
           <nav aria-label="Breadcrumb" className="mx-auto max-w-7xl px-6 pb-2">
