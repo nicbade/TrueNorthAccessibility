@@ -1,14 +1,26 @@
 export type Theme = 'light' | 'dark'
 
-export default function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
+export default function ThemeToggle({
+  theme,
+  onToggle,
+  showLabel = false,
+}: {
+  theme: Theme
+  onToggle: () => void
+  /** Shows the label next to the icon instead of only naming the button with it. */
+  showLabel?: boolean
+}) {
   const isDark = theme === 'dark'
+  const label = isDark ? 'Switch to light mode' : 'Switch to dark mode'
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-pressed={isDark}
-      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="p-2 rounded text-slate hover:text-ink transition-colors"
+      aria-label={showLabel ? undefined : label}
+      className={`p-2 rounded text-slate hover:text-ink transition-colors ${
+        showLabel ? 'inline-flex items-center gap-2 -ml-2 text-base font-medium' : ''
+      }`}
     >
       {isDark ? (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -31,6 +43,7 @@ export default function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggl
           />
         </svg>
       )}
+      {showLabel && <span>{label}</span>}
     </button>
   )
 }

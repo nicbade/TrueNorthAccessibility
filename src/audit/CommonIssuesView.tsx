@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   PLATFORMS,
   containsTargetLink,
@@ -17,6 +17,8 @@ import Badge from './ui/Badge'
 import { useConfirm } from './ui/ConfirmDialog'
 import { button, card, input, label, link } from './ui/styles'
 
+const BATCH_SIZE = 20
+
 export default function CommonIssuesView() {
   const data = useAuditData()
   const [confirm, confirmDialog] = useConfirm()
@@ -27,6 +29,9 @@ export default function CommonIssuesView() {
   const [announcement, setAnnouncement] = useState('')
   const [actionError, setActionError] = useState('')
   const editable = data.commonIssuesPersisted
+  const [visibleCount, setVisibleCount] = useState(BATCH_SIZE)
+  const [revealId, setRevealId] = useState<string | null>(null)
+  const focusIdRef = useRef<string | null>(null)
   const shown = useMemo(
     () =>
       searchCommonIssues(
@@ -37,13 +42,55 @@ export default function CommonIssuesView() {
       ),
     [data.commonIssues, query, platform],
   )
-  const totalLabel = `${data.commonIssues.length} common issue${
-    data.commonIssues.length === 1 ? '' : 's'
+  const visible = shown.slice(0, visibleCount)
+  const remaining = shown.length - visible.length
+  const nextBatch = Math.min(BATCH_SIZE, remaining)
+  const filtered = query.trim() !== '' || platform !== 'All'
+  const noun = `${filtered ? 'matching ' : ''}common issue${
+    shown.length === 1 ? '' : 's'
   }`
   const shownLabel =
-    shown.length === data.commonIssues.length
-      ? totalLabel
-      : `${shown.length} of ${data.commonIssues.length} common issues`
+    shown.length === 0
+      ? data.commonIssues.length === 0
+        ? 'No common issues'
+        : 'No matching common issues'
+      : remaining === 0
+        ? `Showing ${shown.length === 1 ? '' : 'all '}${shown.length} ${noun}`
+        : `Showing ${visible.length} of ${shown.length} ${noun}`
+
+  const changeQuery = (value: string) => {
+    setQuery(value)
+    setVisibleCount(BATCH_SIZE)
+  }
+  const changePlatform = (value: Platform | 'All') => {
+    setPlatform(value)
+    setVisibleCount(BATCH_SIZE)
+  }
+  const showMore = () => {
+    focusIdRef.current = shown[visible.length]?.id ?? null
+    setVisibleCount(visible.length + BATCH_SIZE)
+  }
+
+  useEffect(() => {
+    const id = focusIdRef.current
+    if (!id) return
+    focusIdRef.current = null
+    document.getElementById(`common-issue-${id}-title`)?.focus()
+  }, [visibleCount])
+
+  useEffect(() => {
+    if (!revealId) return
+    const index = shown.findIndex((issue) => issue.id === revealId)
+    if (index === -1) return
+    if (index >= visibleCount) {
+      setVisibleCount(Math.ceil((index + 1) / BATCH_SIZE) * BATCH_SIZE)
+      return
+    }
+    setRevealId(null)
+    document
+      .getElementById(`common-issue-${revealId}`)
+      ?.scrollIntoView({ block: 'center' })
+  }, [revealId, shown, visibleCount])
 
   const remove = async (issue: CommonIssue) => {
     const ok = await confirm({
@@ -121,7 +168,7 @@ export default function CommonIssuesView() {
             className={input}
             value={query}
             placeholder='Description, WCAG, category, or fix'
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => changeQuery(event.target.value)}
           />
         </div>
         <div>
@@ -133,7 +180,7 @@ export default function CommonIssuesView() {
             className={input}
             value={platform}
             onChange={(event) =>
-              setPlatform(event.target.value as Platform | 'All')
+              changePlatform(event.target.value as Platform | 'All')
             }
           >
             <option value='All'>All ({data.commonIssues.length})</option>
@@ -174,7 +221,7 @@ export default function CommonIssuesView() {
         </div>
       ) : (
         <ul className='m-0 mt-4 grid grid-cols-[minmax(0,1fr)] list-none gap-3 p-0'>
-          {shown.map((issue) => (
+          {visible.map((issue) => (
             <li
               key={issue.id}
               id={`common-issue-${issue.id}`}
@@ -182,7 +229,11 @@ export default function CommonIssuesView() {
             >
               <div className='flex flex-wrap items-start justify-between gap-3'>
                 <div className='min-w-0 flex-1 basis-56'>
-                  <h2 className='m-0 text-lg font-semibold leading-6 text-ink'>
+                  <h2
+                    id={`common-issue-${issue.id}-title`}
+                    tabIndex={-1}
+                    className='m-0 text-lg font-semibold leading-6 text-ink'
+                  >
                     {issue.description}
                   </h2>
                   <p className='m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.875rem] text-slate'>
@@ -282,6 +333,23 @@ export default function CommonIssuesView() {
           ))}
         </ul>
       )}
+      {remaining > 0 && (
+        <div className='mt-4 flex justify-center'>
+          <button
+            type='button'
+            className={button('secondary', 'flex-wrap text-center')}
+            onClick={showMore}
+          >
+            Show {nextBatch} more common issue{nextBatch === 1 ? '' : 's'}
+            {remaining > nextBatch && (
+              <>
+                {' '}
+                <span>({remaining} remaining)</span>
+              </>
+            )}
+          </button>
+        </div>
+      )}
 
       {confirmDialog}
       {creating && (
@@ -292,14 +360,10 @@ export default function CommonIssuesView() {
           onSubmit={async (draft) => {
             const saved = await createCommonIssue(draft)
             setCreating(false)
-            setQuery('')
-            setPlatform('All')
+            changeQuery('')
+            changePlatform('All')
             setAnnouncement(`Added ${saved.platform} number ${saved.number}.`)
-            requestAnimationFrame(() => {
-              document
-                .getElementById(`common-issue-${saved.id}`)
-                ?.scrollIntoView({ block: 'center' })
-            })
+            setRevealId(saved.id)
           }}
         />
       )}

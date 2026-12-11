@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import Logo from '../components/Logo'
 import ThemeToggle, { type Theme } from '../components/ThemeToggle'
 import CommonIssuesView from './CommonIssuesView'
@@ -40,6 +40,8 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
   const lastIssueId = useRef<string | null>(null)
   const lastFilter = useRef<string | null>(null)
   const lastComponentId = useRef<string | null>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   const project =
     route.view !== 'projects' && route.view !== 'common-issues'
@@ -154,6 +156,27 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
     window.scrollTo({ top: 0 })
   }, [focusKey])
 
+  useEffect(() => setMenuOpen(false), [hash])
+
+  const closeMenuOnEscape = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || !menuOpen) return
+    e.preventDefault()
+    setMenuOpen(false)
+    menuButtonRef.current?.focus()
+  }
+  const showCommonIssues = ready && data.isOwner
+  const onCommonIssues = route.view === 'common-issues'
+  const viewOnlyBadge = data.status === 'ready' && !data.isOwner && (
+    <span className="ml-2 rounded-full bg-surface px-2 py-0.5 text-[0.8125rem] font-semibold whitespace-nowrap text-ink ring-1 ring-slate ring-inset">
+      View only
+    </span>
+  )
+  const signOutButton = (
+    <button type="button" className={button('secondary', 'px-3 py-1.5')} onClick={() => void signOut()}>
+      Sign out
+    </button>
+  )
+
   const crumbs: { label: string; href: string }[] = [{ label: 'Projects', href: hrefFor.projects() }]
   if (route.view === 'common-issues' && data.isOwner) {
     crumbs.push({ label: 'Common issues', href: hrefFor.commonIssues() })
@@ -188,30 +211,31 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
       >
         Skip to main content
       </a>
-      <header className="sticky top-0 z-30 border-b border-divider bg-cream">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-3">
-          <div className="flex items-center gap-4">
-            <a href="/" className="rounded">
+      {/* Static below lg so the header never covers focus at 400% zoom (a 320px-wide viewport). */}
+      <header className="relative z-30 border-b border-divider bg-cream lg:sticky lg:top-0">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-x-3 px-6 py-3 lg:flex-wrap lg:gap-x-6 lg:gap-y-2">
+          <div className="flex min-w-0 items-center gap-3 lg:gap-4">
+            <a href="/" className="shrink-0 rounded [&_svg]:h-auto [&_svg]:w-[104px] lg:[&_svg]:w-[150px]">
               <Logo compact dark={theme === 'dark'} />
               <span className="sr-only">TrueNorth Accessibility, Home</span>
             </a>
-            <p className="m-0 border-l border-divider pl-4 font-serif text-2xl leading-tight">
+            <p className="m-0 border-l border-divider pl-3 font-serif text-xl leading-tight whitespace-nowrap lg:pl-4 lg:text-2xl">
               <a href={hrefFor.projects()} className="text-ink hover:text-forest rounded">
                 Audit Hub
               </a>
             </p>
           </div>
-          <div className="flex items-center gap-4">
-            <a href="/" className="text-base font-medium text-slate hover:text-ink rounded">
+          <div className="hidden flex-wrap items-center gap-4 lg:flex">
+            <a href="/" className="text-base font-medium whitespace-nowrap text-slate hover:text-ink rounded">
               Back to site
             </a>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-            {ready && data.isOwner && (
+            {showCommonIssues && (
               <a
                 href={hrefFor.commonIssues()}
-                aria-current={route.view === 'common-issues' ? 'page' : undefined}
-                className={`rounded text-base font-medium ${
-                  route.view === 'common-issues' ? 'font-semibold text-ink' : 'text-slate hover:text-ink'
+                aria-current={onCommonIssues ? 'page' : undefined}
+                className={`rounded text-base font-medium whitespace-nowrap ${
+                  onCommonIssues ? 'font-semibold text-ink' : 'text-slate hover:text-ink'
                 }`}
               >
                 Common issues
@@ -222,22 +246,68 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
                 <p className="m-0 text-[0.9375rem] text-slate">
                   <span className="sr-only">Signed in as </span>
                   <span className="break-all text-ink">{email}</span>
-                  {data.status === 'ready' && !data.isOwner && (
-                    <span className="ml-2 rounded-full bg-surface px-2 py-0.5 text-[0.8125rem] font-semibold text-ink ring-1 ring-slate ring-inset">
-                      View only
-                    </span>
-                  )}
+                  {viewOnlyBadge}
                 </p>
-                <button
-                  type="button"
-                  className={button('secondary', 'px-3 py-1.5')}
-                  onClick={() => void signOut()}
-                >
-                  Sign out
-                </button>
+                {signOutButton}
               </div>
             )}
           </div>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="hub-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+            onKeyDown={closeMenuOnEscape}
+            className="-mr-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-ink hover:text-forest lg:hidden"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path
+                d={menuOpen ? 'M18 6L6 18M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'}
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="sr-only">Menu</span>
+          </button>
+        </div>
+        <div
+          id="hub-menu"
+          hidden={!menuOpen}
+          onKeyDown={closeMenuOnEscape}
+          className="mb-2 border-y border-divider px-6 py-4 lg:hidden"
+        >
+          <ul className="m-0 flex list-none flex-col items-start gap-3 p-0">
+            <li>
+              <a href="/" className="text-base font-medium text-ink hover:text-forest rounded">
+                Back to site
+              </a>
+            </li>
+            {showCommonIssues && (
+              <li>
+                <a
+                  href={hrefFor.commonIssues()}
+                  aria-current={onCommonIssues ? 'page' : undefined}
+                  className={`rounded text-base ${onCommonIssues ? 'font-semibold text-ink' : 'font-medium text-ink hover:text-forest'}`}
+                >
+                  Common issues
+                </a>
+              </li>
+            )}
+            <li>
+              <ThemeToggle theme={theme} onToggle={onToggleTheme} showLabel />
+            </li>
+          </ul>
+          {auth.status === 'signed-in' && (
+            <div className="mt-4 flex flex-col items-start gap-3 border-t border-divider pt-4">
+              <p className="m-0 max-w-full text-[0.9375rem] text-slate [overflow-wrap:anywhere]">
+                Signed in as <span className="text-ink">{email}</span>
+                {viewOnlyBadge}
+              </p>
+              {signOutButton}
+            </div>
+          )}
         </div>
         {ready && crumbs.length > 1 && (
           <nav aria-label="Breadcrumb" className="mx-auto max-w-7xl px-6 pb-2">
