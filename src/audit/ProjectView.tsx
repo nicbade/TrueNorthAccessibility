@@ -8,6 +8,7 @@ import PageForm from './PageForm'
 import ProjectForm from './ProjectForm'
 import IssueSearchForm from './IssueSearchForm'
 import ViewerAccess from './ViewerAccess'
+import { externalHref } from './links'
 import { hrefFor, navigate } from './router'
 import {
   createComponent,
@@ -127,7 +128,7 @@ export default function ProjectView({ project }: Props) {
           </p>
           {project.url && (
             <p className="m-0 mt-0.5 text-[0.9375rem]">
-              <a href={project.url} target="_blank" rel="noopener noreferrer" className={`break-all ${link}`}>
+              <a href={externalHref(project.url)} target="_blank" rel="noopener noreferrer" className={`break-all ${link}`}>
                 {project.url}
                 <span className="sr-only"> (opens in new tab)</span>
               </a>
