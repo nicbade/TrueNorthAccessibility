@@ -42,20 +42,20 @@ export default function IssueCard({
   return (
     <article className={`${card} p-4`} aria-labelledby={`${id}-title`}>
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[0.75rem] font-bold text-slate">#{issue.number}</span>
+        <span className="text-[0.875rem] font-bold text-slate">#{issue.number}</span>
         {issue.priority && <Badge kind="priority" value={issue.priority} srPrefix="Priority" />}
         <Badge kind="status" value={issue.status} srPrefix="Status" />
         {issue.category && <Badge kind="neutral" value={issue.category} srPrefix="Category" />}
         {issue.siteWide && <Badge kind="siteWide" value="Site-wide" />}
         <a
           href={hrefFor.issue(project.id, page.id, issue.id)}
-          className={button('secondary', 'ml-auto px-2.5 py-1 text-[0.75rem]')}
+          className={button('secondary', 'ml-auto px-2.5 py-1 text-[0.875rem]')}
         >
           <span aria-hidden="true">⤢ </span>Open full view
           <span className="sr-only"> of issue #{issue.number}</span>
         </a>
       </div>
-      <h3 id={`${id}-title`} className="m-0 mt-2 font-sans text-[0.9375rem] font-semibold leading-6">
+      <h3 id={`${id}-title`} className="m-0 mt-2 font-sans text-[1.0625rem] font-semibold leading-6">
         <a
           href={hrefFor.issue(project.id, page.id, issue.id)}
           data-issue-link={issue.id}
@@ -67,7 +67,7 @@ export default function IssueCard({
       </h3>
       {context}
       {component && (
-        <p className="m-0 mt-1 text-[0.75rem] text-slate">
+        <p className="m-0 mt-1 text-[0.875rem] text-slate">
           <span className="font-semibold">Component:</span>{' '}
           <a href={hrefFor.component(project.id, component.id)} className={link}>
             <Highlight text={component.name} terms={terms} />
@@ -75,12 +75,12 @@ export default function IssueCard({
         </p>
       )}
       {issue.location && (
-        <p className="m-0 mt-1 text-[0.75rem] text-slate">
+        <p className="m-0 mt-1 text-[0.875rem] text-slate">
           <span className="font-semibold">Location:</span> <Highlight text={issue.location} terms={terms} />
         </p>
       )}
       {issue.wcag.length > 0 && (
-        <p className="m-0 mt-1 text-[0.75rem] text-slate">
+        <p className="m-0 mt-1 text-[0.875rem] text-slate">
           <span className="font-semibold">WCAG:</span>{' '}
           <Highlight
             text={issue.wcag.map((w) => (getWcag(w) ? `${w} ${getWcag(w)!.name}` : w)).join('; ')}
@@ -90,7 +90,7 @@ export default function IssueCard({
       )}
       <IssueImageGallery issue={issue} />
       {(issue.expectedBehavior || issue.fix) && (
-        <details className="mt-2 text-[0.8125rem]">
+        <details className="mt-2 text-[0.9375rem]">
           <summary className="cursor-pointer font-semibold text-forest">Expected behavior and fix</summary>
           {issue.expectedBehavior && (
             <p className="mb-0 mt-2 whitespace-pre-line">
@@ -107,7 +107,7 @@ export default function IssueCard({
       <Comments page={page} issue={issue} />
       <div className="mt-3 flex flex-wrap items-end justify-between gap-2 border-t border-divider pt-3">
         <div className="flex items-center gap-2">
-          <label htmlFor={`${id}-status`} className="text-[0.75rem] font-semibold text-slate">
+          <label htmlFor={`${id}-status`} className="text-[0.875rem] font-semibold text-slate">
             Status<span className="sr-only"> for issue #{issue.number}</span>
           </label>
           <select

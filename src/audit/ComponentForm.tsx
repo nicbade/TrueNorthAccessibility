@@ -137,7 +137,7 @@ export default function ComponentForm({ component, description, mode = 'all', on
         {saveError && (
           <p
             role="alert"
-            className="m-0 rounded border border-danger-border bg-danger-bg px-3 py-2 text-[0.8125rem] font-semibold text-danger-text"
+            className="m-0 rounded border border-danger-border bg-danger-bg px-3 py-2 text-[0.9375rem] font-semibold text-danger-text"
           >
             {saveError}
           </p>
@@ -169,7 +169,7 @@ export default function ComponentForm({ component, description, mode = 'all', on
             <p
               id={`${id}-name-error`}
               role="alert"
-              className="m-0 mt-1 text-[0.75rem] font-semibold text-danger-text"
+              className="m-0 mt-1 text-[0.875rem] font-semibold text-danger-text"
             >
               {error}
             </p>

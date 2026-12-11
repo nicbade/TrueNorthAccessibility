@@ -71,7 +71,7 @@ export default function ProjectForm({ project, onSubmit, onClose }: Props) {
         {saveError && (
           <p
             role="alert"
-            className="m-0 rounded border border-danger-border bg-danger-bg px-3 py-2 text-[0.8125rem] font-semibold text-danger-text sm:col-span-2"
+            className="m-0 rounded border border-danger-border bg-danger-bg px-3 py-2 text-[0.9375rem] font-semibold text-danger-text sm:col-span-2"
           >
             {saveError}
           </p>
@@ -95,7 +95,7 @@ export default function ProjectForm({ project, onSubmit, onClose }: Props) {
             aria-describedby={error ? `${id}-name-error` : undefined}
           />
           {error && (
-            <p id={`${id}-name-error`} role="alert" className="m-0 mt-1 text-[0.75rem] font-semibold text-danger-text">
+            <p id={`${id}-name-error`} role="alert" className="m-0 mt-1 text-[0.875rem] font-semibold text-danger-text">
               {error}
             </p>
           )}

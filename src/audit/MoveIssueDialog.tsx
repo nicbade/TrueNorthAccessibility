@@ -58,7 +58,7 @@ export default function MoveIssueDialog({ page, issue, onClose, onMoved }: Props
       }
     >
       {pages.length === 0 ? (
-        <p className="m-0 text-sm">
+        <p className="m-0 text-base">
           This project has no other pages yet. Add a page first, then move the issue.
         </p>
       ) : (
@@ -88,7 +88,7 @@ export default function MoveIssueDialog({ page, issue, onClose, onMoved }: Props
               : ''}
           </p>
           {error && (
-            <p id={`${id}-error`} role="alert" className="m-0 mt-1 text-xs font-semibold text-danger-text">
+            <p id={`${id}-error`} role="alert" className="m-0 mt-1 text-sm font-semibold text-danger-text">
               {error}
             </p>
           )}

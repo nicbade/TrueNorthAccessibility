@@ -88,7 +88,7 @@ export default function CopyIssueDialog({ page, onClose, onCopied }: Props) {
           All fields and screenshots are copied. Comments are not.
         </p>
         {error && (
-          <p id={`${id}-error`} role="alert" className="m-0 mt-1 text-xs font-semibold text-danger-text">
+          <p id={`${id}-error`} role="alert" className="m-0 mt-1 text-sm font-semibold text-danger-text">
             {error}
           </p>
         )}
@@ -96,13 +96,13 @@ export default function CopyIssueDialog({ page, onClose, onCopied }: Props) {
       <div aria-live="polite" className="mt-4">
         {match && (
           <div className={`${card} p-3`}>
-            <p className="m-0 text-[0.75rem] text-slate">
+            <p className="m-0 text-[0.875rem] text-slate">
               <span className="font-bold">#{match.number}</span> on{' '}
               <span className="font-semibold text-ink">{matchPage?.name ?? 'another page'}</span>
               {match.images.length > 0 &&
                 ` · ${match.images.length} screenshot${match.images.length === 1 ? '' : 's'}`}
             </p>
-            <p className="m-0 mt-1 text-sm font-semibold">{match.description}</p>
+            <p className="m-0 mt-1 text-base font-semibold">{match.description}</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {match.priority && <Badge kind="priority" value={match.priority} srPrefix="Priority" />}
               {match.category && <Badge kind="neutral" value={match.category} srPrefix="Category" />}

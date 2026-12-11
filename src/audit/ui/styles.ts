@@ -1,5 +1,5 @@
 export const btn = {
-  base: 'inline-flex items-center justify-center gap-1.5 rounded px-4 py-2 text-sm font-medium leading-5 transition-colors disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer',
+  base: 'inline-flex items-center justify-center gap-1.5 rounded px-4 py-2 text-base font-medium leading-5 transition-colors disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer',
   primary: 'bg-forest-btn text-white hover:bg-forest-btn-hover',
   secondary: 'border border-slate bg-transparent text-ink hover:border-forest hover:text-forest',
   ghost: 'text-ink hover:bg-cream hover:text-forest',
@@ -10,11 +10,11 @@ export const button = (variant: keyof Omit<typeof btn, 'base'> = 'secondary', ex
   `${btn.base} ${btn[variant]} ${extra}`
 
 export const input =
-  'block w-full rounded border border-slate bg-cream px-3 py-2 text-sm leading-6 text-ink placeholder:text-slate focus:border-forest'
+  'block w-full rounded border border-slate bg-cream px-3 py-2 text-base leading-6 text-ink placeholder:text-slate focus:border-forest'
 
-export const label = 'block text-[0.8125rem] font-semibold text-ink mb-1'
+export const label = 'block text-[0.9375rem] font-semibold text-ink mb-1'
 
-export const hint = 'mt-1 text-xs leading-5 text-slate'
+export const hint = 'mt-1 text-sm leading-5 text-slate'
 
 export const card = 'rounded-lg border border-divider bg-surface'
 

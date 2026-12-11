@@ -43,13 +43,13 @@ export default function IssueListView({ project, filter, value }: Props) {
 
   return (
     <>
-      <p className="m-0 text-[0.875rem] font-semibold text-slate">
+      <p className="m-0 text-base font-semibold text-slate">
         {filter === 'severity' ? 'Severity' : 'Status'} · {project.name}
       </p>
       <h1 ref={headingRef} tabIndex={-1} className="m-0 mt-1 font-serif text-3xl">
         {title}
       </h1>
-      <p className="m-0 mt-2 text-[0.9375rem]">
+      <p className="m-0 mt-2 text-[1.0625rem]">
         {listed.length === 0
           ? 'No issues.'
           : `${plural(listed.length, 'issue')} on ${plural(groups.length, 'page')}.`}{' '}
@@ -58,7 +58,7 @@ export default function IssueListView({ project, filter, value }: Props) {
         </a>
       </p>
       {isOwner && hiddenCount > 0 && (
-        <p className="m-0 mt-2 text-[0.8125rem] text-slate">
+        <p className="m-0 mt-2 text-[0.9375rem] text-slate">
           Includes {plural(hiddenCount, 'issue')} on hidden pages that clients can't see.
         </p>
       )}
@@ -74,7 +74,7 @@ export default function IssueListView({ project, filter, value }: Props) {
                 <a
                   href={hrefFor.issues(project.id, filter, v)}
                   aria-current={current ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[0.8125rem] font-semibold ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[0.9375rem] font-semibold ${
                     current
                       ? 'border-forest-btn bg-forest-btn text-white'
                       : 'border-slate bg-surface text-ink hover:border-forest'
@@ -93,12 +93,12 @@ export default function IssueListView({ project, filter, value }: Props) {
       </nav>
       {groups.length === 0 ? (
         <div className={`${card} mt-6 p-8 text-center`}>
-          <p className="m-0 text-[0.9375rem]">
+          <p className="m-0 text-[1.0625rem]">
             {filter === 'severity' && value === UNSET
               ? 'Every issue in this project has a severity.'
               : `There are no ${value} issues in this project.`}
           </p>
-          <p className="m-0 mt-2 text-[0.875rem]">
+          <p className="m-0 mt-2 text-base">
             <a href={dashboard} className={link}>
               Back to the project dashboard
             </a>

@@ -18,7 +18,7 @@ export default function ProjectsView() {
           <h1 tabIndex={-1} className="m-0 font-serif text-3xl">
             Audit projects
           </h1>
-          <p className="m-0 mt-1 text-[0.875rem] text-slate">
+          <p className="m-0 mt-1 text-base text-slate">
             {projects.length} project{projects.length === 1 ? '' : 's'}
             {data.isOwner ? '' : ' shared with you · view only'}
           </p>
@@ -39,15 +39,15 @@ export default function ProjectsView() {
 
       {projects.length === 0 && !data.isOwner ? (
         <div className={`${card} mt-8 p-10 text-center`}>
-          <h2 className="m-0 font-serif text-xl">No projects shared with you yet</h2>
-          <p className="mx-auto mt-2 text-[0.875rem] text-slate">
+          <h2 className="m-0 font-serif text-2xl">No projects shared with you yet</h2>
+          <p className="mx-auto mt-2 text-base text-slate">
             When the audit owner invites this email address to a project, it will appear here.
           </p>
         </div>
       ) : projects.length === 0 ? (
         <div className={`${card} mt-8 p-10 text-center`}>
-          <h2 className="m-0 font-serif text-xl">No audit projects yet</h2>
-          <p className="mx-auto mt-2 text-[0.875rem] text-slate">
+          <h2 className="m-0 font-serif text-2xl">No audit projects yet</h2>
+          <p className="mx-auto mt-2 text-base text-slate">
             Create a project for each site or app you audit, then add pages, screenshots and issues.
           </p>
           <button type="button" className={button('primary', 'mt-2')} onClick={() => setCreating(true)}>
@@ -66,7 +66,7 @@ export default function ProjectsView() {
                 key={p.id}
                 className={`${card} relative flex flex-col p-5 transition-colors hover:border-forest`}
               >
-                <h2 className="m-0 font-serif text-lg">
+                <h2 className="m-0 font-serif text-xl">
                   <a
                     href={hrefFor.project(p.id)}
                     className="rounded text-ink underline-offset-4 after:absolute after:inset-0 after:rounded-lg hover:text-forest hover:underline"
@@ -74,7 +74,7 @@ export default function ProjectsView() {
                     {p.name}
                   </a>
                 </h2>
-                <p className="m-0 mt-0.5 text-[0.8125rem] text-slate">
+                <p className="m-0 mt-0.5 text-[0.9375rem] text-slate">
                   {[p.client, p.platform, p.standard].filter(Boolean).join(' · ')}
                 </p>
                 <dl className="m-0 mt-4 grid grid-cols-3 gap-2 text-center">
@@ -84,8 +84,8 @@ export default function ProjectsView() {
                     ['Blocker + Critical', high],
                   ].map(([k, v]) => (
                     <div key={k} className="rounded-lg bg-cream px-2 py-2">
-                      <dt className="text-[0.6875rem] leading-4 text-slate">{k}</dt>
-                      <dd className="m-0 text-xl font-semibold tabular-nums text-ink">{v}</dd>
+                      <dt className="text-[0.8125rem] leading-4 text-slate">{k}</dt>
+                      <dd className="m-0 text-2xl font-semibold tabular-nums text-ink">{v}</dd>
                     </div>
                   ))}
                 </dl>

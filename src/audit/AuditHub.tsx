@@ -195,14 +195,14 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
               <Logo compact dark={theme === 'dark'} />
               <span className="sr-only">TrueNorth Accessibility, Home</span>
             </a>
-            <p className="m-0 border-l border-divider pl-4 font-serif text-xl leading-tight">
+            <p className="m-0 border-l border-divider pl-4 font-serif text-2xl leading-tight">
               <a href={hrefFor.projects()} className="text-ink hover:text-forest rounded">
                 Audit Hub
               </a>
             </p>
           </div>
           <div className="flex items-center gap-4">
-            <a href="/" className="text-sm font-medium text-slate hover:text-ink rounded">
+            <a href="/" className="text-base font-medium text-slate hover:text-ink rounded">
               Back to site
             </a>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
@@ -210,7 +210,7 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
               <a
                 href={hrefFor.commonIssues()}
                 aria-current={route.view === 'common-issues' ? 'page' : undefined}
-                className={`rounded text-sm font-medium ${
+                className={`rounded text-base font-medium ${
                   route.view === 'common-issues' ? 'font-semibold text-ink' : 'text-slate hover:text-ink'
                 }`}
               >
@@ -219,11 +219,11 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
             )}
             {auth.status === 'signed-in' && (
               <div className="flex flex-wrap items-center gap-3 border-l border-divider pl-4">
-                <p className="m-0 text-[0.8125rem] text-slate">
+                <p className="m-0 text-[0.9375rem] text-slate">
                   <span className="sr-only">Signed in as </span>
                   <span className="break-all text-ink">{email}</span>
                   {data.status === 'ready' && !data.isOwner && (
-                    <span className="ml-2 rounded-full bg-surface px-2 py-0.5 text-[0.6875rem] font-semibold text-ink ring-1 ring-slate ring-inset">
+                    <span className="ml-2 rounded-full bg-surface px-2 py-0.5 text-[0.8125rem] font-semibold text-ink ring-1 ring-slate ring-inset">
                       View only
                     </span>
                   )}
@@ -241,7 +241,7 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
         </div>
         {ready && crumbs.length > 1 && (
           <nav aria-label="Breadcrumb" className="mx-auto max-w-7xl px-6 pb-2">
-            <ol className="m-0 flex list-none flex-wrap items-center gap-1 p-0 text-[0.8125rem]">
+            <ol className="m-0 flex list-none flex-wrap items-center gap-1 p-0 text-[0.9375rem]">
               {crumbs.map((c, i) => {
                 const last = i === crumbs.length - 1
                 return (

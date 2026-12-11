@@ -16,7 +16,7 @@ function ThumbButton({ image, index, onOpen }: { image: IssueImage; index: numbe
       {url ? (
         <img src={url} alt={imageAlt(image, index)} className="max-h-full max-w-full object-contain" />
       ) : (
-        <span className="text-xs text-slate">Screenshot {index + 1}</span>
+        <span className="text-sm text-slate">Screenshot {index + 1}</span>
       )}
     </button>
   )
@@ -97,7 +97,7 @@ function Viewer({
           />
         )}
       </div>
-      <p className="m-0 mt-3 text-sm">
+      <p className="m-0 mt-3 text-base">
         <span className="font-semibold">Alt text:</span>{' '}
         {image.alt.trim() || <em className="text-slate">{missingAlt}</em>}
       </p>
@@ -124,10 +124,10 @@ function LargeImage({ image, index, onOpen }: { image: IssueImage; index: number
             className="mx-auto block h-auto max-h-[70vh] w-auto max-w-full object-contain"
           />
         ) : (
-          <span className="block p-10 text-center text-sm text-slate">Loading screenshot {index + 1}…</span>
+          <span className="block p-10 text-center text-base text-slate">Loading screenshot {index + 1}…</span>
         )}
       </button>
-      <figcaption aria-hidden="true" className="mt-2 text-[0.8125rem] text-slate">
+      <figcaption aria-hidden="true" className="mt-2 text-[0.9375rem] text-slate">
         Screenshot {index + 1}: {image.alt.trim() || <em>No description yet.</em>}
       </figcaption>
     </figure>

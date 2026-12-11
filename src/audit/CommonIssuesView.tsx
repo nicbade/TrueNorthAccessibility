@@ -75,7 +75,7 @@ export default function CommonIssuesView() {
           <h1 tabIndex={-1} className='m-0 font-serif text-3xl'>
             Common issues
           </h1>
-          <p className='m-0 mt-1 max-w-3xl text-[0.875rem] text-slate'>
+          <p className='m-0 mt-1 max-w-3xl text-base text-slate'>
             The library used to fill in a new issue. Only an owner can see or
             change it.
           </p>
@@ -94,7 +94,7 @@ export default function CommonIssuesView() {
       {!editable && (
         <p
           role='status'
-          className='m-0 mt-4 rounded border border-divider bg-surface px-3 py-2 text-[0.8125rem] text-ink'
+          className='m-0 mt-4 rounded border border-divider bg-surface px-3 py-2 text-[0.9375rem] text-ink'
         >
           This list is the built-in library and is read-only until the database
           update that stores common issues is applied.
@@ -104,7 +104,7 @@ export default function CommonIssuesView() {
       {actionError && (
         <p
           role='alert'
-          className='m-0 mt-4 rounded border border-danger-border bg-danger-bg px-3 py-2 text-[0.8125rem] font-semibold text-danger-text'
+          className='m-0 mt-4 rounded border border-danger-border bg-danger-bg px-3 py-2 text-[0.9375rem] font-semibold text-danger-text'
         >
           {actionError}
         </p>
@@ -150,7 +150,7 @@ export default function CommonIssuesView() {
           </select>
         </div>
       </div>
-      <p role='status' className='m-0 mt-3 text-[0.8125rem] text-slate'>
+      <p role='status' className='m-0 mt-3 text-[0.9375rem] text-slate'>
         {shownLabel}
       </p>
       <div className='sr-only' role='status' aria-live='polite'>
@@ -159,12 +159,12 @@ export default function CommonIssuesView() {
 
       {shown.length === 0 ? (
         <div className={`${card} mt-4 p-8 text-center`}>
-          <h2 className='m-0 font-serif text-xl'>
+          <h2 className='m-0 font-serif text-2xl'>
             {data.commonIssues.length === 0
               ? 'No common issues yet'
               : 'No matching common issues'}
           </h2>
-          <p className='mx-auto mt-2 text-[0.875rem] text-slate'>
+          <p className='mx-auto mt-2 text-base text-slate'>
             {data.commonIssues.length === 0
               ? editable
                 ? 'Add a common issue to use it when filling in a new audit issue.'
@@ -182,10 +182,10 @@ export default function CommonIssuesView() {
             >
               <div className='flex flex-wrap items-start justify-between gap-3'>
                 <div className='min-w-0 flex-1 basis-56'>
-                  <h2 className='m-0 text-base font-semibold leading-6 text-ink'>
+                  <h2 className='m-0 text-lg font-semibold leading-6 text-ink'>
                     {issue.description}
                   </h2>
-                  <p className='m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.75rem] text-slate'>
+                  <p className='m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.875rem] text-slate'>
                     <span className='font-semibold text-ink'>
                       {issue.platform} #{issue.number}
                     </span>
@@ -232,13 +232,13 @@ export default function CommonIssuesView() {
                 )}
               </div>
               {issue.expectedBehavior && (
-                <p className='m-0 mt-3 text-[0.8125rem] leading-5 text-ink'>
+                <p className='m-0 mt-3 text-[0.9375rem] leading-5 text-ink'>
                   <span className='font-semibold'>Expected behavior: </span>
                   {issue.expectedBehavior}
                 </p>
               )}
               {issue.fix && (
-                <p className='m-0 mt-2 text-[0.8125rem] leading-5 whitespace-pre-wrap text-ink'>
+                <p className='m-0 mt-2 text-[0.9375rem] leading-5 whitespace-pre-wrap text-ink'>
                   <span className='font-semibold'>Fix: </span>
                   {issue.fix}
                 </p>
@@ -246,7 +246,7 @@ export default function CommonIssuesView() {
               {issue.examples.some(
                 (example) => example.url && !containsTargetLink(example.url),
               ) && (
-                <ul className='m-0 mt-2 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-[0.8125rem]'>
+                <ul className='m-0 mt-2 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-[0.9375rem]'>
                   {issue.examples
                     .filter(
                       (example) =>
@@ -273,7 +273,7 @@ export default function CommonIssuesView() {
                 </ul>
               )}
               {issue.comments && (
-                <p className='m-0 mt-2 text-[0.8125rem] leading-5 text-slate'>
+                <p className='m-0 mt-2 text-[0.9375rem] leading-5 text-slate'>
                   <span className='font-semibold text-ink'>Comments: </span>
                   {issue.comments}
                 </p>

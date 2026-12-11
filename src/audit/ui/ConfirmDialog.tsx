@@ -48,7 +48,7 @@ export function useConfirm(): [(options: ConfirmOptions) => Promise<boolean>, Re
         </>
       }
     >
-      {options.detail && <p className="m-0 text-sm font-semibold">{options.detail}</p>}
+      {options.detail && <p className="m-0 text-base font-semibold">{options.detail}</p>}
     </Dialog>
   )
 

@@ -29,14 +29,14 @@ export default function MetricTable({
   const max = Math.max(1, ...rows.map((r) => r.count))
   return (
     <section className={`${card} p-5`} aria-label={title}>
-      <h3 className="m-0 mb-3 text-base">{title}</h3>
+      <h3 className="m-0 mb-3 text-lg">{title}</h3>
       {total === 0 || rows.length === 0 ? (
-        <p className="m-0 text-[0.8125rem] text-slate">{emptyText}</p>
+        <p className="m-0 text-[0.9375rem] text-slate">{emptyText}</p>
       ) : (
-        <table className="w-full border-collapse text-[0.8125rem]">
+        <table className="w-full border-collapse text-[0.9375rem]">
           <caption className="sr-only">{title}</caption>
           <thead>
-            <tr className="text-left text-[0.6875rem] uppercase tracking-wide text-slate">
+            <tr className="text-left text-[0.8125rem] uppercase tracking-wide text-slate">
               <th scope="col" className="pb-1 font-semibold">
                 {labelHeader}
               </th>

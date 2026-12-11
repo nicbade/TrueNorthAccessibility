@@ -95,11 +95,11 @@ export default function ViewerAccess({ project }: { project: Project }) {
 
   return (
     <section aria-labelledby={`${id}-heading`} className="mt-8">
-      <h2 id={`${id}-heading`} className="m-0 mb-3 font-serif text-xl">
+      <h2 id={`${id}-heading`} className="m-0 mb-3 font-serif text-2xl">
         Viewer access
       </h2>
       <div className={`${card} p-5`}>
-        <p className="m-0 text-[0.8125rem] text-slate">
+        <p className="m-0 text-[0.9375rem] text-slate">
           Viewers can see this project's dashboard, pages, issues and screenshots and export to Excel. They
           cannot make changes.
         </p>
@@ -119,7 +119,7 @@ export default function ViewerAccess({ project }: { project: Project }) {
               aria-describedby={fieldError ? `${id}-error` : `${id}-hint`}
             />
             {fieldError ? (
-              <p id={`${id}-error`} role="alert" className="m-0 mt-1 text-xs font-semibold text-danger-text">
+              <p id={`${id}-error`} role="alert" className="m-0 mt-1 text-sm font-semibold text-danger-text">
                 {fieldError}
               </p>
             ) : (
@@ -136,7 +136,7 @@ export default function ViewerAccess({ project }: { project: Project }) {
               checked={sendLink}
               onChange={(e) => setSendLink(e.target.checked)}
             />
-            <label htmlFor={`${id}-send`} className="text-[0.8125rem] text-ink">
+            <label htmlFor={`${id}-send`} className="text-[0.9375rem] text-ink">
               Email them a sign-in link
             </label>
           </div>
@@ -144,7 +144,7 @@ export default function ViewerAccess({ project }: { project: Project }) {
             {busy ? 'Inviting…' : 'Invite viewer'}
           </button>
         </form>
-        <div role="status" aria-live="polite" className="text-[0.8125rem]">
+        <div role="status" aria-live="polite" className="text-[0.9375rem]">
           {message && <p className="m-0 mt-1">{message}</p>}
         </div>
         {noAccess && (
@@ -154,7 +154,7 @@ export default function ViewerAccess({ project }: { project: Project }) {
           </button>
         )}
         {list.length === 0 ? (
-          <p className="m-0 mt-3 text-[0.8125rem] text-slate">
+          <p className="m-0 mt-3 text-[0.9375rem] text-slate">
             No viewers yet. Only owners can see this project.
           </p>
         ) : (
@@ -164,7 +164,7 @@ export default function ViewerAccess({ project }: { project: Project }) {
                 key={v.email}
                 className="flex flex-wrap items-center justify-between gap-2 rounded border border-divider bg-cream px-3 py-2"
               >
-                <span className="break-all text-sm">{v.email}</span>
+                <span className="break-all text-base">{v.email}</span>
                 <button
                   type="button"
                   className={button('ghost', 'text-danger-text')}

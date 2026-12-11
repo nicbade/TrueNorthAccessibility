@@ -159,12 +159,12 @@ function PageGroup({
   return (
     <section aria-labelledby={headingId} className="mt-8">
       <div className="flex flex-wrap items-center gap-2 border-b border-divider pb-2">
-        <h2 id={headingId} className="m-0 font-serif text-xl">
+        <h2 id={headingId} className="m-0 font-serif text-2xl">
           <a href={hrefFor.page(project.id, page.id)} className={link}>
             {page.name}
           </a>
         </h2>
-        <span className="text-[0.875rem] text-slate">({plural(count, 'issue')})</span>
+        <span className="text-base text-slate">({plural(count, 'issue')})</span>
         {isOwner && page.hidden && <Badge kind="neutral" value="Hidden from clients" />}
       </div>
       {children}

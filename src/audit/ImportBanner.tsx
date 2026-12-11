@@ -42,14 +42,14 @@ export default function ImportBanner() {
       aria-labelledby="import-heading"
       className="mt-6 rounded-lg border border-divider border-l-4 border-l-forest bg-surface p-5"
     >
-      <h2 id="import-heading" className="m-0 font-serif text-xl">
+      <h2 id="import-heading" className="m-0 font-serif text-2xl">
         {done ? 'Import complete' : 'Import from this browser'}
       </h2>
       <div role="status" aria-live="polite">
         {done ? (
-          <p className="m-0 mt-2 text-sm">{done}</p>
+          <p className="m-0 mt-2 text-base">{done}</p>
         ) : (
-          <p className="m-0 mt-2 text-sm text-slate">
+          <p className="m-0 mt-2 text-base text-slate">
             {progress ||
               `This browser has ${archive!.projects.length} project${
                 archive!.projects.length === 1 ? '' : 's'
@@ -60,7 +60,7 @@ export default function ImportBanner() {
         )}
       </div>
       {error && (
-        <p role="alert" className="m-0 mt-2 text-sm font-semibold text-danger-text">
+        <p role="alert" className="m-0 mt-2 text-base font-semibold text-danger-text">
           {error}
         </p>
       )}
