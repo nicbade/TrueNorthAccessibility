@@ -1,4 +1,4 @@
-import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
@@ -20,6 +20,11 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       figmaSiteConfiguration(siteConfiguration),
+      contentSecurityPolicy({
+        supabaseUrl: loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL,
+        assetBase: process.env.FIGMA_PUBLIC_URL,
+        site: siteConfiguration,
+      }),
       figmaErrorOverlayReplay(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
@@ -214,6 +219,57 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
           tags,
         }
       },
+    },
+  }
+}
+
+/**
+ * Build-only Content-Security-Policy <meta>. GitHub Pages can't send response headers, so this is the site's only
+ * CSP; a <meta> CSP can't set frame-ancestors (App.tsx handles framing). The dev server is left alone so Vite's
+ * HMR and the Figma Make preview keep working. Inline scripts from site.json (analytics, custom scripts) would be
+ * blocked, so the policy is skipped with a warning when any are configured.
+ */
+function contentSecurityPolicy(options: {
+  supabaseUrl?: string
+  assetBase?: string
+  site: FigmaSiteConfiguration
+}): Plugin {
+  const originOf = (value?: string) => {
+    try {
+      return value ? new URL(value).origin : ''
+    } catch {
+      return ''
+    }
+  }
+  const supabase = originOf(options.supabaseUrl)
+  const assets = originOf(options.assetBase)
+  const self = ["'self'", assets].filter(Boolean).join(' ')
+  const policy = [
+    "default-src 'self'",
+    `script-src ${self}`,
+    `style-src ${self} 'unsafe-inline' https://fonts.googleapis.com`,
+    `font-src ${self} https://fonts.gstatic.com`,
+    `img-src ${self} data: blob: ${supabase}`.trim(),
+    `connect-src ${self} ${supabase}`.trim(),
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; ')
+  const hasInlineScripts =
+    Boolean(options.site.analytics?.googleAnalyticsId) || Object.values(options.site.customScripts ?? {}).some(Boolean)
+
+  return {
+    name: 'content-security-policy',
+    apply: 'build',
+    transformIndexHtml() {
+      if (hasInlineScripts) {
+        console.warn('[content-security-policy] site.json adds inline scripts; no CSP <meta> was added.')
+        return
+      }
+      return [
+        { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy }, injectTo: 'head-prepend' },
+        { tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' }, injectTo: 'head-prepend' },
+      ]
     },
   }
 }

@@ -4,6 +4,7 @@ import Comments from './Comments'
 import CopyIssueDialog from './CopyIssueDialog'
 import IssueCard from './IssueCard'
 import IssueForm from './IssueForm'
+import { externalHref } from './links'
 import MoveIssueDialog from './MoveIssueDialog'
 import PageForm from './PageForm'
 import { hrefFor, navigate } from './router'
@@ -119,7 +120,7 @@ export default function PageView({ project, page }: Props) {
           </h1>
           {page.url && (
             <p className="m-0 mt-1 text-[0.9375rem]">
-              <a href={page.url} target="_blank" rel="noopener noreferrer" className={`break-all ${link}`}>
+              <a href={externalHref(page.url)} target="_blank" rel="noopener noreferrer" className={`break-all ${link}`}>
                 {page.url}
                 <span className="sr-only"> (opens in new tab)</span>
               </a>
