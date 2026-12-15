@@ -1125,6 +1125,12 @@ function ContactPage() {
 
 /* ─── App ─────────────────────────────────────────────────────────────── */
 
+// GitHub Pages can't send X-Frame-Options or CSP frame-ancestors, so on the live site the hub won't run inside
+// another page's frame (clickjacking). Figma Make previews are on other hosts and keep working.
+function hubFramedOnLiveSite() {
+  return window.top !== window.self && window.location.hostname === 'truenorth-accessibility.com'
+}
+
 export default function App() {
   const [page, setPage] = useState<Page>(() => pathToPage(window.location.pathname))
   const [hub, setHub] = useState(() => isHubPath(window.location.pathname))
@@ -1172,6 +1178,17 @@ export default function App() {
       mainRef.current?.focus()
       window.scrollTo({ top: 0, behavior: 'smooth' })
     })
+  }
+
+  if (hub && hubFramedOnLiveSite()) {
+    return (
+      <p className="p-8 font-sans text-ink">
+        Audit Hub can't be shown inside another website.{' '}
+        <a href={window.location.href} target="_blank" rel="noopener noreferrer" className="text-forest underline">
+          Open Audit Hub in a new tab
+        </a>
+      </p>
+    )
   }
 
   if (hub) {

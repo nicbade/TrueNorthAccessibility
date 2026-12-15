@@ -39,12 +39,21 @@ export function isHubPath(pathname: string) {
   return normalized === HUB_PATH
 }
 
+// A malformed escape in a shared link (e.g. #/projects/%E0) would otherwise throw and blank the hub.
+function safeDecode(part: string) {
+  try {
+    return decodeURIComponent(part)
+  } catch {
+    return part
+  }
+}
+
 export function parseRoute(hash: string): HubRoute {
   const raw = hash.replace(/^#\/?/, '')
   const queryAt = raw.indexOf('?')
   const path = queryAt === -1 ? raw : raw.slice(0, queryAt)
   const query = new URLSearchParams(queryAt === -1 ? '' : raw.slice(queryAt + 1))
-  const parts = path.split('/').filter(Boolean).map(decodeURIComponent)
+  const parts = path.split('/').filter(Boolean).map(safeDecode)
   if (parts[0] === 'common-issues' && parts.length === 1) return { view: 'common-issues' }
   if (parts[0] === 'projects' && parts[1]) {
     if (parts[2] === 'pages' && parts[3]) {

@@ -3,6 +3,7 @@ import { getWcag } from '../data/wcag'
 import Comments from './Comments'
 import IssueForm from './IssueForm'
 import IssueImageGallery from './IssueImageGallery'
+import { externalHref } from './links'
 import MoveIssueDialog from './MoveIssueDialog'
 import { hrefFor, navigate } from './router'
 import { copyIssueToPage, deleteIssue, saveIssue, updateIssueStatus, useAuditData } from './store'
@@ -237,7 +238,7 @@ export default function IssueView({ project, page, issue }: Props) {
               .filter((ex) => ex.url)
               .map((ex, i) => (
                 <li key={i}>
-                  <a href={ex.url} target="_blank" rel="noopener noreferrer" className={`break-all ${link}`}>
+                  <a href={externalHref(ex.url)} target="_blank" rel="noopener noreferrer" className={`break-all ${link}`}>
                     {ex.label || ex.url}
                     <span className="sr-only"> (opens in new tab)</span>
                   </a>

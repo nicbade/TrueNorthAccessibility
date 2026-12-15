@@ -13,6 +13,7 @@ import {
   useAuditData,
 } from './store'
 import CommonIssueForm from './CommonIssueForm'
+import { externalHref } from './links'
 import Badge from './ui/Badge'
 import { useConfirm } from './ui/ConfirmDialog'
 import { button, card, input, label, link } from './ui/styles'
@@ -308,7 +309,7 @@ export default function CommonIssuesView() {
                     .map((example) => (
                       <li key={`${example.kind}-${example.url}`}>
                         <a
-                          href={example.url}
+                          href={externalHref(example.url)}
                           target='_blank'
                           rel='noopener noreferrer'
                           className={`break-all ${link}`}
