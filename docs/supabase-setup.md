@@ -171,8 +171,23 @@ Your local copy is kept. Choose **Don't import** to hide the banner.
    project, they can still sign in but see nothing, and Audit Hub offers **Also delete their sign-in** to remove
    their account. Their comments stay. You can invite them again later.
 
-Only an owner can invite: the `manage-viewer` function checks that the caller is an owner before doing
-anything, and the database rules stop anyone else from adding viewers.
+Only an owner, or a project manager of that project (below), can invite. The `manage-viewer` function checks
+the caller before doing anything, and the database rules stop anyone else from adding viewers.
+
+**Project managers:** a project manager can do everything a viewer can on that project, and can also add and
+remove its viewers from **Viewer access**. To make someone a project manager, click **Make project manager** next
+to their email, or choose **Project manager** under **Access** when you invite them. **Make viewer** takes the
+role away. The role is per project. Only owners can grant or revoke it, and project managers:
+
+- see **Viewer access** only on projects they manage, and can invite and remove viewers there;
+- cannot add, remove or change project managers, cannot add or remove an owner's address, and cannot delete
+  anyone's sign-in;
+- cannot create, edit or delete projects, pages, issues, components or screenshots, or open common issues.
+
+The database enforces all of this. A project manager is a `project_viewers` row with `role = 'manager'`, roles
+change only through the owner-only `set_viewer_role` function, and every content table still only accepts
+writes from owners. This needs the `20261215120000_project_managers.sql` migration and a redeploy of the
+`manage-viewer` function, which the GitHub integration does on merge.
 
 What viewers can do:
 
@@ -260,12 +275,14 @@ npx supabase status           # prints the API URL and keys
 VITE_SUPABASE_URL=http://127.0.0.1:54321 VITE_SUPABASE_ANON_KEY=<publishable key> pnpm dev
 SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_ANON_KEY=<publishable key> \
   SUPABASE_SERVICE_ROLE_KEY=<secret key> node supabase/tests/policies.test.mjs
+SUPABASE_ANON_KEY=<anon key> SUPABASE_SERVICE_ROLE_KEY=<service role key> node supabase/tests/project-managers.test.mjs
 SUPABASE_ANON_KEY=<anon key> SUPABASE_SERVICE_ROLE_KEY=<service role key> node supabase/tests/invite-only.test.mjs
 # Browser tests: app built against the local stack and served on :4173
 SUPABASE_SERVICE_ROLE_KEY=<service role key> node supabase/tests/sign-in-link-scanner.e2e.mjs
 SUPABASE_ANON_KEY=<publishable key> SUPABASE_SECRET_KEY=<secret key> node supabase/tests/feedback-batch.e2e.mjs
 SUPABASE_ANON_KEY=<publishable key> SUPABASE_SECRET_KEY=<secret key> node supabase/tests/invite-only.e2e.mjs
 SUPABASE_ANON_KEY=<publishable key> SUPABASE_SECRET_KEY=<secret key> node supabase/tests/viewer-issue-status.e2e.mjs
+SUPABASE_ANON_KEY=<publishable key> SUPABASE_SECRET_KEY=<secret key> node supabase/tests/project-manager.e2e.mjs
 ```
 
 `supabase start` also serves the `manage-viewer` function locally. Local sign-in emails appear in Mailpit at `http://127.0.0.1:54324`. Local owner:

@@ -1,11 +1,14 @@
-// Owner-only viewer management for Audit Hub. Public sign-ups are disabled, so this is the only way a new
-// person gets an account. Callers send their own session token (supabase.functions.invoke does).
+// Viewer management for Audit Hub. Public sign-ups are disabled, so this is the only way a new person gets an
+// account. Callers send their own session token (supabase.functions.invoke does).
 //
-// { action: 'invite', projectId, email, sendLink?, redirectTo? }
-//   Adds the email as a viewer of the project, creates their confirmed account if needed and, when sendLink
-//   is true, emails the usual sign-in link + code (Magic Link template, so the scanner-safe Continue step applies).
+// { action: 'invite', projectId, email, role?, sendLink?, redirectTo? }
+//   Adds the email to the project, creates their confirmed account if needed and, when sendLink is true, emails
+//   the usual sign-in link + code (Magic Link template, so the scanner-safe Continue step applies).
+//   Owners may pass role 'viewer' or 'manager'. A project manager of that project may add viewers only: their
+//   row is inserted with their own session, so the project_viewers insert policy decides, and no account is
+//   created unless that insert succeeds.
 // { action: 'revoke', email }
-//   Deletes the person's account once they view no projects.
+//   Owners only. Deletes the person's account once they view no projects.
 import { createClient } from 'npm:@supabase/supabase-js@2.119.2'
 
 const cors = {
@@ -21,6 +24,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 type AuthUser = { id: string; confirmed: boolean; is_owner: boolean }
+
+const forbidden = 'Only an owner or a project manager of this project can add viewers.'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -40,7 +45,7 @@ Deno.serve(async (req) => {
     .select('user_id')
     .eq('user_id', caller.id)
     .maybeSingle()
-  if (!ownerRow) return json(403, { error: 'Only the owner can manage viewers.' })
+  const isOwner = Boolean(ownerRow)
 
   let body: Record<string, unknown>
   try {
@@ -48,6 +53,7 @@ Deno.serve(async (req) => {
   } catch {
     return json(400, { error: 'Send a JSON body.' })
   }
+  if (!isOwner && body?.action !== 'invite') return json(403, { error: 'Only the owner can manage viewers.' })
   const email = String(body.email ?? '')
     .trim()
     .toLowerCase()
@@ -62,17 +68,46 @@ Deno.serve(async (req) => {
   try {
     if (body.action === 'invite') {
       const projectId = String(body.projectId ?? '')
-      const { data: project } = UUID_RE.test(projectId)
-        ? await admin.from('projects').select('id').eq('id', projectId).maybeSingle()
-        : { data: null }
-      if (!project) return json(404, { error: 'Unknown project.' })
+      const role = body.role === undefined ? undefined : String(body.role)
+      if (role !== undefined && role !== 'viewer' && role !== 'manager')
+        return json(400, { error: 'Role must be viewer or manager.' })
 
-      const { data: viewer, error: viewerError } = await admin
-        .from('project_viewers')
-        .upsert({ project_id: projectId, email, invited_by: caller.id }, { onConflict: 'project_id,email' })
-        .select()
-        .single()
-      if (viewerError) throw viewerError
+      let viewer: Record<string, unknown>
+      if (isOwner) {
+        const { data: project } = UUID_RE.test(projectId)
+          ? await admin.from('projects').select('id').eq('id', projectId).maybeSingle()
+          : { data: null }
+        if (!project) return json(404, { error: 'Unknown project.' })
+        const row = { project_id: projectId, email, invited_by: caller.id, ...(role ? { role } : {}) }
+        const { data, error } = await admin
+          .from('project_viewers')
+          .upsert(row, { onConflict: 'project_id,email' })
+          .select()
+          .single()
+        if (error) throw error
+        viewer = data
+      } else {
+        if (role === 'manager') return json(403, { error: 'Only an owner can add project managers.' })
+        if (!UUID_RE.test(projectId)) return json(403, { error: forbidden })
+        const asCaller = createClient(url, anonKey, {
+          ...noSession,
+          global: { headers: { Authorization: `Bearer ${token}` } },
+        })
+        const { data: manages, error: managesError } = await asCaller.rpc('is_project_manager', {
+          target: projectId,
+        })
+        if (managesError) throw managesError
+        if (manages !== true) return json(403, { error: forbidden })
+        const { data, error } = await asCaller
+          .from('project_viewers')
+          .insert({ project_id: projectId, email })
+          .select()
+          .single()
+        if (error?.code === '23505') return json(409, { error: `${email} already has access to this project.` })
+        if (error?.code === '42501') return json(403, { error: forbidden })
+        if (error) throw error
+        viewer = data
+      }
 
       // Pre-confirmed is safe: only an owner can create accounts, and signing in still needs the
       // one-time link or code sent to the address.

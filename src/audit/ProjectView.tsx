@@ -421,7 +421,7 @@ export default function ProjectView({ project }: Props) {
         )}
       </section>
 
-      {isOwner && <ViewerAccess project={project} />}
+      {(isOwner || data.managedProjectIds.includes(project.id)) && <ViewerAccess project={project} />}
 
       {editing && (
         <ProjectForm

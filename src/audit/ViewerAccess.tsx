@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
-import { addViewer, removeViewer, revokeAccount, useAuditData } from './store'
-import type { Project } from './types'
+import { addViewer, removeViewer, revokeAccount, setViewerRole, useAuditData } from './store'
+import type { Project, ProjectRole, ProjectViewer } from './types'
+import Badge from './ui/Badge'
 import { button, card, hint, input, label } from './ui/styles'
 import { useConfirm } from './ui/ConfirmDialog'
 
@@ -9,9 +10,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export default function ViewerAccess({ project }: { project: Project }) {
   const [confirm, confirmDialog] = useConfirm()
   const id = useId()
-  const { viewers } = useAuditData()
+  const { viewers, isOwner } = useAuditData()
   const list = viewers.filter((v) => v.projectId === project.id)
   const [email, setEmail] = useState('')
+  const [role, setRole] = useState<ProjectRole>('viewer')
   const [sendLink, setSendLink] = useState(true)
   const [busy, setBusy] = useState(false)
   const [fieldError, setFieldError] = useState('')
@@ -36,14 +38,16 @@ export default function ViewerAccess({ project }: { project: Project }) {
     setFieldError('')
     setBusy(true)
     try {
-      const result = await addViewer(project.id, value, sendLink)
+      const result = await addViewer(project.id, value, sendLink, isOwner ? role : undefined)
       const note = !sendLink
         ? ' They can sign in at this page with that address.'
         : result.emailed
           ? ' A sign-in link was emailed to them.'
           : ' The sign-in email could not be sent; ask them to sign in at this page with that address.'
-      setMessage(`${value} can now view this project.${note}`)
+      const granted = result.viewer.role === 'manager' ? 'is now a project manager of' : 'can now view'
+      setMessage(`${value} ${granted} this project.${note}`)
       setEmail('')
+      setRole('viewer')
     } catch (err) {
       setFieldError(err instanceof Error ? err.message : 'Could not add the viewer.')
     } finally {
@@ -51,11 +55,12 @@ export default function ViewerAccess({ project }: { project: Project }) {
     }
   }
 
-  const remove = async (viewerEmail: string) => {
+  const remove = async ({ email: viewerEmail, role: viewerRole }: ProjectViewer) => {
+    const who = viewerRole === 'manager' ? 'project manager' : 'viewer'
     const ok = await confirm({
-      title: 'Remove viewer?',
+      title: `Remove ${who}?`,
       message: `${viewerEmail} will no longer be able to see ${project.name}. You can invite them again later.`,
-      confirmLabel: 'Remove viewer',
+      confirmLabel: `Remove ${who}`,
     })
     if (!ok) return
     try {
@@ -68,10 +73,25 @@ export default function ViewerAccess({ project }: { project: Project }) {
           elsewhere ? '' : ' They cannot see any project now.'
         }`,
       )
-      setNoAccess(elsewhere ? '' : viewerEmail)
+      setNoAccess(elsewhere || !isOwner ? '' : viewerEmail)
       document.getElementById(`${id}-email`)?.focus()
     } catch (err) {
       setMessage(err instanceof Error ? err.message : 'Could not remove the viewer.')
+    }
+  }
+
+  const changeRole = async ({ email: viewerEmail, role: current }: ProjectViewer) => {
+    const next: ProjectRole = current === 'manager' ? 'viewer' : 'manager'
+    setNoAccess('')
+    try {
+      await setViewerRole(project.id, viewerEmail, next)
+      setMessage(
+        next === 'manager'
+          ? `${viewerEmail} is now a project manager and can add and remove viewers of this project.`
+          : `${viewerEmail} is now a viewer and can no longer add or remove viewers.`,
+      )
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'Could not change their role.')
     }
   }
 
@@ -100,8 +120,10 @@ export default function ViewerAccess({ project }: { project: Project }) {
       </h2>
       <div className={`${card} p-5`}>
         <p className="m-0 text-[0.9375rem] text-slate">
-          Viewers can see this project's dashboard, pages, issues and screenshots and export to Excel. They
-          cannot make changes.
+          Viewers can see this project's dashboard, pages, issues and screenshots, export to Excel, comment and
+          change an issue's status. They cannot make other changes. Project managers can do the same, and can also
+          add and remove viewers of this project.
+          {isOwner ? ' Only owners can make someone a project manager.' : ' Only owners can add project managers.'}
         </p>
         <form onSubmit={(e) => void invite(e)} noValidate className="mt-4 flex flex-wrap items-end gap-3">
           <div className="min-w-64 flex-1">
@@ -128,6 +150,22 @@ export default function ViewerAccess({ project }: { project: Project }) {
               </p>
             )}
           </div>
+          {isOwner && (
+            <div>
+              <label htmlFor={`${id}-role`} className={label}>
+                Access
+              </label>
+              <select
+                id={`${id}-role`}
+                className={`${input} mb-7`}
+                value={role}
+                onChange={(e) => setRole(e.target.value === 'manager' ? 'manager' : 'viewer')}
+              >
+                <option value="viewer">Viewer</option>
+                <option value="manager">Project manager</option>
+              </select>
+            </div>
+          )}
           <div className="flex items-center gap-2 pb-7">
             <input
               id={`${id}-send`}
@@ -141,7 +179,7 @@ export default function ViewerAccess({ project }: { project: Project }) {
             </label>
           </div>
           <button type="submit" className={button('primary', 'mb-7')} disabled={busy}>
-            {busy ? 'Inviting…' : 'Invite viewer'}
+            {busy ? 'Inviting…' : role === 'manager' ? 'Invite project manager' : 'Invite viewer'}
           </button>
         </form>
         <div role="status" aria-live="polite" className="text-[0.9375rem]">
@@ -164,14 +202,27 @@ export default function ViewerAccess({ project }: { project: Project }) {
                 key={v.email}
                 className="flex flex-wrap items-center justify-between gap-2 rounded border border-divider bg-cream px-3 py-2"
               >
-                <span className="break-all text-base">{v.email}</span>
-                <button
-                  type="button"
-                  className={button('ghost', 'text-danger-text')}
-                  onClick={() => void remove(v.email)}
-                >
-                  Remove<span className="sr-only"> {v.email}</span>
-                </button>
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="break-all text-base">{v.email}</span>
+                  {v.role === 'manager' && <Badge kind="neutral" value="Project manager" />}
+                </span>
+                {(isOwner || v.role === 'viewer') && (
+                  <span className="flex flex-wrap gap-2">
+                    {isOwner && (
+                      <button type="button" className={button('ghost')} onClick={() => void changeRole(v)}>
+                        {v.role === 'manager' ? 'Make viewer' : 'Make project manager'}
+                        <span className="sr-only"> {v.email}</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className={button('ghost', 'text-danger-text')}
+                      onClick={() => void remove(v)}
+                    >
+                      Remove<span className="sr-only"> {v.email}</span>
+                    </button>
+                  </span>
+                )}
               </li>
             ))}
           </ul>
