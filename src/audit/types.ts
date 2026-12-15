@@ -83,9 +83,13 @@ export type Issue = {
 
 export type IssueDraft = Omit<Issue, 'id' | 'projectId' | 'pageId' | 'number' | 'createdAt' | 'updatedAt'>
 
+export type ProjectRole = 'viewer' | 'manager'
+
 export type ProjectViewer = {
   projectId: string
   email: string
+  /** 'manager' can also add and remove viewers of this project. Only owners grant it. */
+  role: ProjectRole
   createdAt: string
 }
 

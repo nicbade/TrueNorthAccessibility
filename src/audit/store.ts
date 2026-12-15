@@ -18,6 +18,7 @@ import type {
   IssueDraft,
   IssueImage,
   Project,
+  ProjectRole,
   ProjectViewer,
 } from './types'
 
@@ -26,6 +27,8 @@ export type HubState = AuditData & {
   error: string
   isOwner: boolean
   userId: string | null
+  /** Projects the signed-in non-owner is a project manager of. */
+  managedProjectIds: string[]
   /** False when the common_issues table is not available yet and the built-in file is in use. */
   commonIssuesPersisted: boolean
   commonIssues: CommonIssue[]
@@ -36,6 +39,7 @@ const EMPTY: HubState = {
   error: '',
   isOwner: false,
   userId: null,
+  managedProjectIds: [],
   commonIssuesPersisted: false,
   projects: [],
   pages: [],
@@ -187,6 +191,7 @@ const toComment = (r: Row): Comment => ({
 const toViewer = (r: Row): ProjectViewer => ({
   projectId: r.project_id,
   email: r.email,
+  role: r.role === 'manager' ? 'manager' : 'viewer',
   createdAt: r.created_at,
 })
 
@@ -236,7 +241,7 @@ async function bundledCommonIssues(): Promise<CommonIssue[]> {
 
 // ─── Loading ───────────────────────────────────────────────────────────────
 
-export async function loadHubData(userId: string) {
+export async function loadHubData(userId: string, email = '') {
   // A reload for the same user keeps the current data on screen so views don't remount mid-task.
   if (state.userId !== userId || state.status !== 'ready') commit({ ...EMPTY, status: 'loading', userId })
   try {
@@ -273,9 +278,14 @@ export async function loadHubData(userId: string) {
     } else {
       library = sortCommonIssues((commonIssues.data ?? []).map(toCommonIssue))
     }
+    const viewerList = (check(viewers, 'load viewers') ?? []).map(toViewer)
+    const me = email.toLowerCase()
     commit({
       status: 'ready',
       isOwner,
+      managedProjectIds: isOwner
+        ? []
+        : viewerList.filter((v) => v.role === 'manager' && v.email.toLowerCase() === me).map((v) => v.projectId),
       commonIssuesPersisted,
       commonIssues: library,
       projects: (check(projects, 'load projects') ?? []).map(toProject),
@@ -284,7 +294,7 @@ export async function loadHubData(userId: string) {
         toComponent(r, byComponent.get(r.id) ?? []),
       ),
       issues: (check(issues, 'load issues') ?? []).map((r: Row) => toIssue(r, byIssue.get(r.id) ?? [])),
-      viewers: (check(viewers, 'load viewers') ?? []).map(toViewer),
+      viewers: viewerList,
       comments: (check(comments, 'load comments') ?? []).map(toComment),
     })
   } catch (e) {
@@ -349,9 +359,9 @@ async function manageViewer<T>(body: Record<string, unknown>, action: string): P
 }
 
 /** Grants access through the manage-viewer function, which also creates the viewer's account. */
-export async function addViewer(projectId: string, email: string, sendLink: boolean) {
+export async function addViewer(projectId: string, email: string, sendLink: boolean, role?: ProjectRole) {
   const result = await manageViewer<{ viewer: Row; created: boolean; emailed: boolean }>(
-    { action: 'invite', projectId, email: email.trim(), sendLink, redirectTo: authRedirectUrl() },
+    { action: 'invite', projectId, email: email.trim(), sendLink, redirectTo: authRedirectUrl(), role },
     'add the viewer',
   )
   const viewer: ProjectViewer = toViewer(result.viewer)
@@ -367,6 +377,22 @@ export async function addViewer(projectId: string, email: string, sendLink: bool
 /** Deletes the person's account. Only allowed once they view no projects. */
 export async function revokeAccount(email: string) {
   return manageViewer<{ deleted: boolean }>({ action: 'revoke', email }, 'revoke their sign-in')
+}
+
+/** Owners only: makes someone a project manager of the project, or back into a viewer. */
+export async function setViewerRole(projectId: string, email: string, role: ProjectRole) {
+  const row = check(
+    await db()
+      .rpc('set_viewer_role', { target_project: projectId, viewer_email: email, new_role: role })
+      .single(),
+    'change their role',
+  )
+  const viewer = toViewer(row as Row)
+  commit({
+    viewers: state.viewers.map((v) =>
+      v.projectId === projectId && v.email.toLowerCase() === email.toLowerCase() ? viewer : v,
+    ),
+  })
 }
 
 export async function removeViewer(projectId: string, email: string) {

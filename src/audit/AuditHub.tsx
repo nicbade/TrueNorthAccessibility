@@ -98,7 +98,7 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
                 : (page?.name ?? project?.name ?? 'Audit projects')
 
   useEffect(() => {
-    if (userId) void loadHubData(userId)
+    if (userId) void loadHubData(userId, email)
     else resetHubData()
   }, [userId])
 
@@ -439,7 +439,7 @@ export default function AuditHub({ theme, onToggleTheme }: Props) {
             <button
               type="button"
               className={button('primary')}
-              onClick={() => userId && void loadHubData(userId)}
+              onClick={() => userId && void loadHubData(userId, email)}
             >
               Try again
             </button>
